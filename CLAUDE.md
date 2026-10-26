@@ -116,3 +116,17 @@ Avant de considérer une tâche finie : `pnpm typecheck && pnpm lint && pnpm tes
 Node 24 LTS, pnpm 12 (épinglé via `packageManager`, fourni par corepack).
 
 **Poste Windows de Robin** : Smart App Control est actif et bloque les binaires non signés. PostgreSQL 18.6 (EDB) ne démarre pas (`libcrypto-3-x64.dll`, code `C0E90002`), d'où la base dans Docker (ADR-008). Les binaires de l'outillage (tsc 7, Biome, esbuild, SWC) fonctionnent, comme Docker Desktop (signé).
+
+## Agent skills
+
+### Issue tracker
+
+Issues GitHub de `RobinBonhoure/Jobfinder`, via le CLI `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Labels canoniques par défaut (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context : `GLOSSARY.md` à la racine (créé à la demande) + `docs/ADR/`. See `docs/agents/domain.md`.
