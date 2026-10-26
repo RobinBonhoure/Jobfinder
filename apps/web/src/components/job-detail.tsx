@@ -15,6 +15,7 @@ import { NextActionInput, NoteForm, StatusSelect } from "./application-controls"
 import { CopyButton } from "./copy-button";
 import { CoverLetter } from "./cover-letter";
 import { MergeForm } from "./merge-form";
+import { TailoredCvPanel } from "./tailored-cv-panel";
 import { TriageButtons } from "./triage-buttons";
 import { Badge, Banner, Disclosure, ExternalLink, FactGrid, ScoreBadge, Section } from "./ui";
 
@@ -194,6 +195,10 @@ export async function JobDetail({ detail, nextId }: { detail: ClusterDetail; nex
             subject={application?.draftSubject ?? ""}
             body={application?.draftBody ?? ""}
           />
+        </Disclosure>
+
+        <Disclosure title="CV ciblé" open={Boolean(application?.tailoredCv)}>
+          <TailoredCvPanel clusterId={clusterId} hasCv={Boolean(application?.tailoredCv)} />
         </Disclosure>
 
         <Disclosure title={`Sources (${members.length})`}>

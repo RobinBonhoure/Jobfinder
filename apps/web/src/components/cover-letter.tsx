@@ -74,7 +74,7 @@ export function CoverLetter({
         </>
       ) : (
         <p className="text-sm text-ink-3">
-          Aucune lettre. La génération lit l'annonce et le CV de <code>profile/cv.md</code>, puis range le
+          Aucune lettre. La génération lit l'annonce et le Profil (<code>profile/cv.md</code>), puis range le
           texte dans le brouillon de la candidature.
         </p>
       )}

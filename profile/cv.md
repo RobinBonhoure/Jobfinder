@@ -1,41 +1,197 @@
-# Robin Bonhoure — Développeur front-end React / Next.js (confirmé)
+# Profil — Robin Bonhoure
 
-Toulouse (31500) · robin.bonhoure@outlook.fr · robinbonhoure.com
-Recherche : CDI, **full remote** (France), front-end React/Next.js ou fullstack JS/TS (Next.js + NestJS/Node).
+> Source de vérité unique pour le scoring, les lettres de motivation et les CV ciblés.
+> Tout ce qui n'est pas écrit ici n'existe pas pour les générateurs. Chaque compétence porte un **niveau de preuve** :
+> **production** (utilisé en entreprise sur un produit livré) · **perso** (projets personnels) · **formation** (exercices de formation uniquement) · **notions**.
+
+## Identité
+
+- Robin Bonhoure, Toulouse (31500)
+- robin.bonhoure@outlook.fr · https://robinbonhoure.com · https://github.com/RobinBonhoure · https://www.linkedin.com/in/robinbonhoure/
+- Langues : français (langue maternelle), anglais B2 (lecture et écriture techniques à l'aise)
+
+## Conditions recherchées
+
+- **CDI**, **full remote** depuis la France, ou hybride à Toulouse et alentours.
+- Développeur **front-end React / Next.js** (cœur de l'expérience) ou **fullstack TypeScript** (Next.js + Node/NestJS) selon l'offre.
+- Disponible **immédiatement**, sans préavis.
+- Salaire : **40 k€ brut annuel minimum, 45 k€ visés**, négociable au-delà.
+- Ouvert à d'autres frameworks front JS (Vue, Nuxt, Angular, Svelte) et à React Native, **sans expérience pratique à ce jour**.
 
 ## Synthèse
-- 5 ans d'expérience front-end, dont 3 ans en React / Next.js en production.
-- Interfaces SaaS et dashboards, intégration d'API REST, paiement Stripe, messagerie temps réel (Mercure).
-- Côté serveur : routes Next.js, NestJS et Express (formation Node.js complète en 2026, projet fullstack Next.js + NestJS déployé).
-- Modération de contenu par IA (descriptions utilisateurs et photos) branchée sur le back Next.js.
-- Sensibilité 3D / créative : WebGL, Three.js (Three.js Journey).
 
-## Compétences
-- **Front** : React, Next.js (App Router), TypeScript, JavaScript, Tailwind CSS (3 ans), MUI (3 ans), SCSS
-- **Données & état** : TanStack Query / React Query (3 ans), Context React (3 ans), Zustand (3 ans), Redux
-- **Back** : Next.js (route handlers, server actions), Node.js, NestJS, Express, API REST
-- **Fonctionnel** : paiement Stripe, temps réel (Mercure), modération de contenu par IA (texte et images), dashboards, interfaces SaaS
-- **3D** : WebGL, Three.js
-- **Autres** : Python, C++, Shell (stage de recherche)
+- Près de 5 ans d'expérience front-end : 2 ans d'alternance en agence, puis près de 3 ans en React / Next.js sur un produit en production (startup, ~1 M d'inscrits).
+- A mené pendant 1 an la construction d'un second produit, **Super Sitters** (petsitting, 20 000 petsitters, 10 000 réservations) : réflexion produit, messagerie temps réel, paiement Stripe Connect, réservation avec panier, recherche, calendrier sur mesure.
+- Habitué à travailler avec le back, le design, le produit et le CTO dans une petite équipe en remote.
+- Côté serveur : modération IA en production dans le back Next.js ; NestJS, Prisma, Drizzle et PostgreSQL sur des projets personnels fullstack.
+- Fibre créative : WebGL / Three.js en production, shaders, animations soignées.
+- Profil scientifique reconverti (DUT, Licence et Master 1 en mécanique) : goût de la modélisation, rigueur.
 
 ## Expérience
-### Développeur front-end Next.js — Emprunte mon toutou (2024 – 2026)
-- Développement front-end Next.js d'une plateforme de mise en relation.
-- Intégration d'API REST, paiement Stripe, messagerie temps réel (Mercure).
-- État serveur avec TanStack Query ; UI en Tailwind CSS et MUI.
-- Côté back Next.js : modération automatique par IA des descriptions et des photos publiées par les utilisateurs.
 
-### Développeur front-end — Melting.k, agence (alternance, 2021 – 2023)
-- Plus de 15 projets clients livrés, dont des expériences WebGL.
+### Emprunte mon toutou — Développeur front-end Next.js · janv. 2024 – aujourd'hui
+*CDI de janvier 2024 à janvier 2026, puis mission freelance (depuis janvier 2026, en cours) pour accompagner l'entreprise dans une phase de redressement financier.*
+Startup de 10 personnes (CTO, back, design, produit, marketing, service client), travail principalement en remote. Méthode agile, tickets Jira.
 
-### Développeur indépendant (depuis 2020)
-- Missions de développement web en autoentrepreneur.
+Deux produits :
+- **Emprunte mon toutou** : plateforme communautaire de mise en relation entre propriétaires de chiens et passionnés, **~1 M d'inscrits**.
+- **Super Sitters** (https://app.supersitters.app/) : plateforme de petsitting, **en production**, **20 000 petsitters**, **10 000 réservations**.
 
-### Stage — LAAS-CNRS
-- Développement Python / C++ / Shell en laboratoire de recherche.
+Réalisations :
+- Maintenance et évolution de l'application communautaire Emprunte mon toutou : nouvelles fonctionnalités, correctifs en production.
+- **Chantier d'un an pour Super Sitters**, deuxième produit construit sur la même base :
+  - participation à la réflexion produit ;
+  - refonte du front pour accueillir cette nouvelle variante de l'application ;
+  - **messagerie temps réel** avec Mercure ;
+  - **paiement Stripe Connect** côté front avec Stripe Elements (l'onboarding des petsitters est géré par le back) ;
+  - **formulaires de réservation complexes** avec panier local côté front et **recherche de petsitters** ;
+  - **calendrier sur mesure**, dont le fonctionnement et le modèle de données ont été décidés avec le back et le produit.
+- **Modération automatique par IA** des descriptions et des photos publiées à l'inscription, branchée dans le back Next.js (API OpenAI, modèle GPT-5.6 Luna).
+- **Optimisation des performances** de la messagerie et de la recherche : cache TanStack Query, debounce, temps réel Mercure, lazy loading, pagination.
+- Choix de modèles de données discutés et arbitrés avec le développeur back.
+- Accessibilité, optimisation des images et bonnes pratiques de performance front, SEO, internationalisation (next-i18next), responsive.
+- Quelques tests de composants avec Vitest ; CI/CD GitHub Actions ; hébergement Vercel.
+
+Stack : Next.js (Pages Router), React, TypeScript, TanStack Query, Zustand, Context React, Tailwind CSS, MUI, next-i18next, Stripe Connect / Stripe Elements, Mercure, API REST Symfony (consommée côté front, authentification par bearer token ; le back Symfony n'est pas touché), API OpenAI, Vitest, GitHub Actions, Vercel, Jira.
+
+### Melting.k — Développeur front-end (alternance) · août 2021 – août 2023
+Agence de communication d'une vingtaine de personnes à Toulouse, organisée autour de chefs de projet.
+
+- **Plus de 15 sites clients livrés**, en responsive, sur un socle maison PHP + JavaScript (JavaScript en grande majorité), HTML, CSS/Sass.
+- **WebGL avec Three.js brut** :
+  - **Vo2x** (https://www.agence-vo2x.fr/, création de contenus audio) : modèles 3D animés en fonction de la souris et du scroll ;
+  - site d'un **créateur de piscines** (plus en ligne) : **vertex shaders** pour déformer des photos, interactions au survol.
+- **Intégration de maquettes de designers exigeants**, avec beaucoup d'animations CSS détaillées, par exemple **Napsia** (https://www.napsia.com/).
+- **Domaine des Barrots** (https://www.domainedesbarrots.fr/) : site vitrine.
+- Nombreuses animations JavaScript sur mesure.
+- Un peu de PHP / AJAX pour les interfaces d'administration de blogs et de contenus.
+- Accessibilité, SEO, traductions, Docker.
+- Collaboration quotidienne avec designers et chefs de projet ; **code review** et **mentorat d'une autre alternante**.
+
+Stack : JavaScript, HTML, CSS / Sass, Three.js, WebGL / GLSL, PHP, AJAX, Docker.
+
+### Stage — LAAS-CNRS, Toulouse · avril – juillet 2019 (3 mois)
+Laboratoire de recherche. Modélisation de membranes bilipidiques pour étudier leurs interactions biomécaniques avec des particules ; outils en Python, C++, Shell, Matlab.
+
+### Stage — Arconic, Toulouse · 2017 (3 mois)
+Outils VBA Excel de gestion de flux, automatisation de processus internes, formation de deux opérateurs à ces outils.
+
+## Projets personnels
+
+### JobHunt · 2026 · https://github.com/RobinBonhoure/Jobfinder
+Outil personnel de recherche d'emploi, conçu et architecturé de bout en bout (développé avec Claude Code).
+- Monorepo pnpm : application Next.js 16 (App Router, Server Components, server actions), worker Node planifié, extension Chrome MV3, logique métier dans un paquet TypeScript partagé.
+- Collecte d'offres sur une dizaine d'API d'ATS (Greenhouse, Lever, Ashby, SmartRecruiters, Recruitee, Teamtailor…) et France Travail : client HTTP avec retry, throttle par hôte.
+- PostgreSQL 18 (Docker) + Drizzle ; déduplication des offres par clés normalisées et similarité trigramme (pg_trgm).
+- Filtre déterministe puis **scoring par LLM** (API Anthropic, sorties structurées validées par zod, prompts versionnés, cache) ; rédaction assistée de lettres de motivation.
+- Pipeline de candidatures, relances, fiches entreprises.
+- TypeScript strict, Vitest (fixtures réelles, tests d'intégration sur base dédiée), Biome, ADR.
+
+### Simulateur de portefeuille · 2026 · https://github.com/RobinBonhoure/PorfolioSimulator (non déployé)
+Application de backtest et de comparaison de stratégies d'investissement sur données historiques réelles, orientée investisseur français (PEA ou compte-titres).
+- Next.js App Router, server actions, route handlers, proxy ; moteur de calcul en TypeScript pur, sans dépendance, testé avec Vitest.
+- Drizzle + PostgreSQL, recherche floue ; authentification Better Auth (e-mail, Google OAuth optionnel) ; schémas zod partagés client et serveur.
+- Données Yahoo Finance avec cache, séries d'inflation.
+
+### Trello-like (NestApp) · 2026 · https://github.com/RobinBonhoure/NestApp
+Projet pratique de la formation back-end Node.js. Monorepo Next.js + NestJS.
+- API NestJS + Prisma + PostgreSQL (Neon) : workspaces, projets, boards, colonnes réordonnables, tâches, assignations, labels, commentaires, pièces jointes.
+- Authentification Passport (stratégies locale et JWT), guards de rôles par workspace et par projet, DTO validés, tests unitaires.
+- Déploiement : API sur Render, front sur Vercel.
+
+### Portfolio · https://robinbonhoure.com
+Next.js + React Three Fiber, bilingue FR / EN.
+
+### Catalogue 3D · 2023 · https://3d-catalogue.vercel.app
+Next.js + React Three Fiber : modèles glTF compressés (Draco), convertis en composants avec gltfjsx, scripts Node pour extraire les matériaux.
+
+### Projets OpenClassrooms · 2021 – 2023
+14 projets du parcours « Développeur d'application front-end React » (dont applications React, Redux, tests, intégration d'API).
+
+## Compétences
+
+| Domaine | Compétence | Niveau de preuve |
+|---|---|---|
+| Front | React | production |
+| Front | Next.js Pages Router | production |
+| Front | Next.js App Router, Server Components, server actions | perso |
+| Front | TypeScript, JavaScript | production |
+| Front | HTML, CSS, Sass, responsive | production |
+| Front | Tailwind CSS, MUI | production |
+| Front | Animations CSS / JavaScript sur mesure | production |
+| État & données | TanStack Query / React Query | production |
+| État & données | Zustand, Context React | production |
+| État & données | Redux | formation |
+| État & données | zod | perso |
+| 3D | Three.js, WebGL, shaders GLSL | production |
+| 3D | React Three Fiber | perso |
+| Fonctionnel | Intégration d'API REST (auth par bearer token) | production |
+| Fonctionnel | Stripe Connect, Stripe Elements | production |
+| Fonctionnel | Temps réel avec Mercure | production |
+| Fonctionnel | Modération de contenu par IA (texte et images, API OpenAI) | production |
+| Fonctionnel | Intégration de LLM avec sorties structurées (API Anthropic) | perso |
+| Back | Routes API Next.js | production |
+| Back | Node.js | perso |
+| Back | NestJS, Passport / JWT | perso |
+| Back | Express | formation |
+| Back | PostgreSQL | perso |
+| Back | Prisma, Drizzle | perso |
+| Back | Better Auth | perso |
+| Back | PHP, AJAX | production (ne plus mettre en avant) |
+| Qualité | Accessibilité | production |
+| Qualité | Performance front (images, lazy loading, cache, pagination) | production |
+| Qualité | SEO | production (notions) |
+| Qualité | Internationalisation (next-i18next) | production |
+| Tests | Vitest | production (quelques tests de composants), perso |
+| Tests | Jest, Testing Library, Playwright, Cypress | formation, perso |
+| Outillage | Git, GitHub Actions | production |
+| Outillage | Docker | production (Melting.k), perso |
+| Outillage | Vercel | production |
+| Outillage | Render, Neon | perso |
+| Outillage | Biome, ESLint | perso |
+| Méthode | Agile, Jira | production |
+| Méthode | Code review, mentorat | production |
+| Méthode | Travail avec designers, produit et back | production |
+| Méthode | Maquettes (Figma) | perso |
+| Méthode | Domain-Driven Design | notions |
+| IA pour le dev | Claude Code (usage quotidien, skills Matt Pocock) | perso |
+| IA pour le dev | GitHub Copilot, Cursor | testés |
+| Autres | Python, C++, Shell, Matlab | stage de recherche |
+| Autres | VBA Excel | stage |
 
 ## Formation
-- Formation Node.js complète (2026) — projet fullstack Next.js + NestJS déployé.
-- Titre RNCP niveau 6 — Développeur d'application front-end React (OpenClassrooms).
-- Master 1 Mécanique Énergétique — Université Paul Sabatier (Toulouse).
-- Three.js Journey.
+
+- **2026** : formation back-end Node.js (Udemy et vidéos YouTube, non certifiante) : Node.js, Express, NestJS, TypeScript. Projet pratique : NestApp.
+- **2022** : Three.js Journey (WebGL, Three.js, shaders).
+- **2021 – 2023** : titre RNCP niveau 6 (bac+3) « Développeur d'application front-end React », OpenClassrooms, en alternance chez Melting.k. 14 projets.
+- **2020** : Master 1 Mécanique Énergétique, Université Paul Sabatier, Toulouse.
+- **2019** : Licence Mécanique Énergétique, Université Paul Sabatier, Toulouse.
+- **2017** : DUT Génie Mécanique et Productique, IUT Paul Sabatier, Toulouse (conception 3D sous CATIA).
+- Baccalauréat STI2D.
+
+## Parcours et reconversion
+
+Formation de mécanicien, avec un vrai goût pour la programmation de modèles numériques (fluides, structures, puis membranes au LAAS-CNRS). Pendant le Master 1, Robin crée le site e-commerce de vente de cours de danse en ligne de l'école de bachata qu'il anime avec sa compagne : premier contact avec le web, et l'envie d'en faire son métier. De 2019 à 2021, il se forme seul à JavaScript, HTML, CSS et React, puis entre en alternance chez Melting.k avec OpenClassrooms. Depuis 2024, il travaille sur un produit grand public en production.
+
+## Centres d'intérêt
+
+- Danse : professeur de bachata.
+- Creative coding et 3D temps réel.
+- Outils de développement assistés par IA.
+
+## Qualités
+
+Créatif, pédagogue (cours de danse, formation d'opérateurs, mentorat), curieux, ouvert d'esprit.
+
+## Consignes pour les générateurs
+
+- **Ne rien inventer.** Respecter le niveau de preuve : une compétence « perso », « formation » ou « notions » n'est jamais présentée comme une expérience en entreprise.
+- Expérience Emprunte mon toutou : présenter un seul bloc « janv. 2024 – aujourd'hui », avec CDI puis freelance comme ci-dessus. Ne jamais écrire « 3 ans de CDI ».
+- Intitulé par défaut : « Développeur front-end React / Next.js ». « Développeur fullstack TypeScript » seulement si l'offre est fullstack, en s'appuyant sur les projets perso et la modération IA.
+- Ne jamais présenter le candidat comme junior.
+- **Jamais de WordPress.** PHP n'est jamais un argument.
+- Vue, Nuxt, Angular, Svelte, React Native : seulement « ouvert à », jamais comme compétence.
+- Ne jamais mentionner le salaire, ni la période de recherche d'emploi de 2023 – 2024.
+- Pas de photo sur les CV.
+- Langue : celle de l'offre (français par défaut, anglais si l'annonce est en anglais).
+- Ton : personnel et direct, à la première personne, phrases simples, sans formules toutes faites ; vouvoiement dans les lettres.

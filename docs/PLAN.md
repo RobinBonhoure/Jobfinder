@@ -277,6 +277,7 @@ Index :
 | content_hash | char(64) | |
 | prompt_version | text | `scoring.v1` |
 | model | text | `claude-haiku-4-5` |
+| profile_hash | char(64) | Empreinte SHA-256 de `profile/cv.md` (le Profil) au moment du scoring |
 | status | enum | `ok`, `failed` |
 | score | int null | |
 | justification | text null | |
@@ -289,7 +290,7 @@ Index :
 | error | text null | |
 | created_at | timestamptz | |
 
-Index : `unique(content_hash, prompt_version, model)`.
+Index : `unique(content_hash, prompt_version, model, profile_hash)`.
 
 **`applications`** : le pipeline de candidature, commun aux modules A et B.
 
@@ -306,6 +307,7 @@ Index : `unique(content_hash, prompt_version, model)`.
 | next_action_at | date null | Relance calculée (+7 j après candidature, +10 j après relance), modifiable |
 | channel | text null | `ats`, `email`, `linkedin`, `referral` |
 | draft_subject / draft_body | text null | Brouillon du module B |
+| tailored_cv | jsonb null | CV ciblé de l'offre (§7.8), réécrit à chaque génération |
 | notes | text | |
 | created_at / updated_at | timestamptz | |
 
@@ -577,7 +579,8 @@ Les annonces capturées manuellement passent le filtre en mode **conseil** : les
 
 **Sélection** : les clusters dont `score_status = pending`, en prenant le `content_hash` de l'annonce canonique.
 
-1. **Lookup du cache** : `llm_scores` sur `(content_hash, prompt_version, model)`.
+0. **Scores obsolètes** : avant chaque passage, les clusters ouverts et non écartés dont le score ne correspond plus à la clé courante (prompt, modèle ou Profil modifié) repassent en `pending` (`requeueStaleScores`). Modifier `profile/cv.md` fait donc re-scorer au passage suivant.
+1. **Lookup du cache** : `llm_scores` sur `(content_hash, prompt_version, model, profile_hash)`.
    - Trouvé avec `status = ok` → on réutilise. **Aucun appel API.**
    - Trouvé avec `status = failed` et `attempts >= 2` → `score_status = failed`, sans nouvel appel automatique (le bouton « rescorer » force un appel).
 2. **Appel** : `client.messages.parse()` du SDK `@anthropic-ai/sdk`, avec `output_config: { format: zodOutputFormat(JobScoreSchema) }` (structured outputs, pris en charge par Haiku 4.5 selon la doc Anthropic).
@@ -682,13 +685,22 @@ Avec 50 à 100 offres par semaine après filtre (une estimation, à mesurer), on
 
 ### 7.7 Lettre de motivation (`core/outreach/cover-letter.ts`)
 
-Bouton « Générer la lettre de motivation » sur la fiche d'une offre. Appel synchrone au modèle `OUTREACH_MODEL` (Sonnet, quelques centimes, déclenché par Robin seulement), prompt `cover-letter.v1.md`, sortie structurée `{ subject, body, talking_points[], gaps[] }`.
+Bouton « Générer la lettre de motivation » sur la fiche d'une offre. Appel synchrone au modèle `OUTREACH_MODEL` (Sonnet, quelques centimes, déclenché par Robin seulement), prompt `cover-letter.v2.md` (langue de l'offre, ton personnel, niveau de preuve du Profil), sortie structurée `{ subject, body, talking_points[], gaps[] }`.
 
 - Entrée : CV, annonce canonique (intitulé, entreprise, lieu, remote, contrat, salaire, description tronquée à 12 000 caractères) et le `hook` du scoring quand il existe.
 - Sortie rangée dans `applications.draft_subject` / `draft_body` — mêmes colonnes que le module B, **aucune table ni migration** ; l'`application(kind=job)` est créée au statut `to_apply` si elle n'existe pas, ce qui fait passer le cluster en « intéressé ».
 - `gaps` (exigences de l'offre absentes du CV) n'entre **pas** dans la lettre : c'est un pense-bête d'entretien, affiché sous l'éditeur.
 - Pas de cache : une lettre est relue et retouchée à la main, la régénérer est un choix explicite qui écrase le brouillon (confirmation).
 - Le prompt interdit d'inventer une expérience ou une techno absente du CV : le texte reste vérifiable en entretien.
+
+### 7.8 CV ciblé (`core/outreach/tailored-cv.ts`)
+
+Section « CV ciblé » sur la fiche d'une offre. Même appel que la lettre (`OUTREACH_MODEL`, prompt `tailored-cv.v1.md`, mêmes variables d'offre via `loadOfferForWriting`), sortie structurée `TailoredCvSchema` (`domain/tailored-cv.ts`) : intitulé, accroche, expériences et puces choisies et réordonnées, projets, compétences, formation, langues, `gaps`.
+
+- Le modèle ne produit que le contenu, dans la langue de l'offre ; l'identité vient de `CANDIDATE`, la mise en page d'un gabarit fixe (`/jobs/[id]/cv`, feuille A4).
+- Rangé dans `applications.tailored_cv` ; régénérer l'écrase (confirmation). Pas d'historique : le CV envoyé est le PDF imprimé.
+- Retouches : le texte de la feuille est modifiable directement avant « Imprimer → PDF », sans enregistrement. Une correction durable va dans le Profil ; une consigne ponctuelle passe par le champ « consignes ».
+- Aucune dépendance PDF : l'impression du navigateur suffit (`@media print` dans `globals.css`).
 
 ---
 
@@ -779,6 +791,7 @@ type ActionResult<T> =
 | `deleteContact` (B) | `contactId` | `deleted_at = now()` | |
 | `generateCoverLetter` | `clusterId`, `extra?` | Rédige la lettre de motivation de l'offre (§7.7) et l'écrit dans `applications.draft_subject` / `draft_body` ; crée l'`application(kind=job, status=to_apply)` si elle n'existe pas. | `VALIDATION` (clé API absente, description trop courte), `UPSTREAM` |
 | `saveCoverLetter` | `applicationId`, `subject`, `body` | Enregistre la lettre corrigée à la main. | `NOT_FOUND` |
+| `generateTailoredCv` | `clusterId`, `extra?` | Compose le CV ciblé de l'offre (§7.8) et l'écrit dans `applications.tailored_cv` ; crée l'`application(kind=job, status=to_apply)` si elle n'existe pas. | `VALIDATION` (clé API absente, description trop courte), `UPSTREAM` |
 | `generateOutreachDraft` (B) | `companyId`, `contactId` | Crée ou met à jour l'`application(kind=spontaneous)` avec le brouillon. | `UPSTREAM` |
 | `markOutreachSent` (B) | `applicationId` | `status = applied`, événement `sent`, `info_notice_sent_at` si le contact est nominatif. | |
 

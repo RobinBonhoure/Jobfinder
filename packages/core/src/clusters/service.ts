@@ -112,7 +112,7 @@ export async function refilterOpenJobs(): Promise<{ changed: number }> {
     if (r.clusterId) clusters.add(r.clusterId);
   }
   // Tous les clusters ouverts sont recalculés : prend aussi en compte un changement de prompt
-  // (PROMPT_VERSION) ou de modèle, qui remet en attente les scores absents du cache.
+  // (PROMPT_VERSION), de modèle ou de Profil, qui remet en attente les scores absents du cache.
   for (const id of clusters) await refreshCluster(db, id);
   return { changed };
 }

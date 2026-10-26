@@ -118,5 +118,5 @@ async function WorkerBanners() {
     );
   }
   if (banners.length === 0) return null;
-  return <div className="space-y-2 border-b border-line px-6 py-3">{banners}</div>;
+  return <div className="space-y-2 border-b border-line px-6 py-3 print:hidden">{banners}</div>;
 }

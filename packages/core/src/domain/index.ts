@@ -6,3 +6,4 @@ export * from "./job";
 export * from "./labels";
 export * from "./mail";
 export * from "./pipeline";
+export * from "./tailored-cv";

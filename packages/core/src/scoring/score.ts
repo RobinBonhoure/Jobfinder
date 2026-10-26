@@ -1,5 +1,5 @@
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, notExists, sql } from "drizzle-orm";
 import { getDb } from "../db/client";
 import { jobClusters, jobs, llmScores, sources } from "../db/schema";
 import { refreshCluster } from "../dedup/refresh";
@@ -8,6 +8,7 @@ import { errorMessage, logger } from "../logger";
 import { loadCv } from "../profile";
 import { getAnthropic, isFatalLlmError, isTransientLlmError } from "./anthropic";
 import { LONG_DESCRIPTION_CHARS, PROMPT_VERSION, scoringModel } from "./config";
+import { currentScoreKey, isCurrentScore } from "./key";
 import { loadPrompt, render } from "./prompt";
 import { type JobScore, JobScoreSchema } from "./schema";
 
@@ -101,7 +102,7 @@ async function loadCanonical(clusterId: string) {
 export type ScoreOutcome = "scored" | "cached" | "failed" | "skipped";
 
 /**
- * Score un cluster via son annonce canonique (PLAN §7.2). Cache par (content_hash, prompt, modèle).
+ * Score un cluster via son annonce canonique (PLAN §7.2). Cache par (content_hash, prompt, modèle, Profil).
  * `force` : ignore un échec mémorisé (bouton « rescorer ») et un statut not_needed.
  */
 export async function scoreCluster(clusterId: string, opts: { force?: boolean } = {}): Promise<ScoreOutcome> {
@@ -110,13 +111,8 @@ export async function scoreCluster(clusterId: string, opts: { force?: boolean } 
   if (!row) throw new DomainError("NOT_FOUND", "Offre inconnue");
   if (row.scoreStatus === "not_needed" && !opts.force) return "skipped";
   const { job } = row;
-  const model = scoringModel();
-  const key = and(
-    eq(llmScores.contentHash, job.contentHash),
-    eq(llmScores.promptVersion, PROMPT_VERSION),
-    eq(llmScores.model, model),
-  );
-  const [cached] = await db.select().from(llmScores).where(key);
+  const key = currentScoreKey();
+  const [cached] = await db.select().from(llmScores).where(isCurrentScore(job.contentHash));
   if (cached?.status === "ok") {
     await refreshCluster(db, clusterId);
     return "cached";
@@ -134,8 +130,7 @@ export async function scoreCluster(clusterId: string, opts: { force?: boolean } 
       const { score, inputTokens, outputTokens } = await callModel(job);
       const values = {
         contentHash: job.contentHash,
-        promptVersion: PROMPT_VERSION,
-        model,
+        ...key,
         status: "ok" as const,
         score: score.score,
         justification: score.justification,
@@ -154,7 +149,7 @@ export async function scoreCluster(clusterId: string, opts: { force?: boolean } 
         .insert(llmScores)
         .values({ ...values, inputTokens, outputTokens })
         .onConflictDoUpdate({
-          target: [llmScores.contentHash, llmScores.promptVersion, llmScores.model],
+          target: [llmScores.contentHash, llmScores.promptVersion, llmScores.model, llmScores.profileHash],
           set: values,
         });
       await refreshCluster(db, clusterId);
@@ -167,8 +162,7 @@ export async function scoreCluster(clusterId: string, opts: { force?: boolean } 
   }
   const failed = {
     contentHash: job.contentHash,
-    promptVersion: PROMPT_VERSION,
-    model,
+    ...key,
     status: "failed" as const,
     attempts,
     error: lastError.slice(0, 1000),
@@ -177,7 +171,7 @@ export async function scoreCluster(clusterId: string, opts: { force?: boolean } 
     .insert(llmScores)
     .values(failed)
     .onConflictDoUpdate({
-      target: [llmScores.contentHash, llmScores.promptVersion, llmScores.model],
+      target: [llmScores.contentHash, llmScores.promptVersion, llmScores.model, llmScores.profileHash],
       set: failed,
     });
   await refreshCluster(db, clusterId);
@@ -192,6 +186,36 @@ export interface ScorePendingSummary {
   fatalError?: string;
 }
 
+/**
+ * Remet en attente les offres ouvertes déjà scorées dont le score ne correspond plus à la clé courante
+ * (prompt, modèle ou Profil modifié). Les offres écartées ne sont pas re-scorées.
+ */
+export async function requeueStaleScores(): Promise<number> {
+  const db = getDb();
+  const stale = await db
+    .update(jobClusters)
+    .set({ scoreStatus: "pending" })
+    .where(
+      and(
+        inArray(jobClusters.scoreStatus, ["done", "failed"]),
+        isNull(jobClusters.closedAt),
+        ne(jobClusters.triage, "dismissed"),
+        notExists(
+          db
+            .select({ one: sql`1` })
+            .from(llmScores)
+            .innerJoin(jobs, eq(jobs.contentHash, llmScores.contentHash))
+            .where(
+              and(sql`${jobs.id} = "job_clusters"."canonical_job_id"`, isCurrentScore(llmScores.contentHash)),
+            ),
+        ),
+      ),
+    )
+    .returning({ id: jobClusters.id });
+  if (stale.length > 0) log.info("scores obsolètes remis en attente", { count: stale.length });
+  return stale.length;
+}
+
 /** Score les clusters en attente (fenêtre du worker, CLI). Arrête tout sur erreur de configuration. */
 export async function scorePending(
   opts: { limit?: number; signal?: AbortSignal; concurrency?: number } = {},
@@ -201,6 +225,7 @@ export async function scorePending(
     summary.fatalError = "ANTHROPIC_API_KEY absente : scoring désactivé";
     return summary;
   }
+  await requeueStaleScores();
   const pending = await getDb()
     .select({ id: jobClusters.id })
     .from(jobClusters)

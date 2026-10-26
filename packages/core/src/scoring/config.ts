@@ -1,10 +1,11 @@
 import { env } from "../env";
 
 /** Toute modification du prompt crée un nouveau fichier et incrémente cette version (invalide le cache). */
-export const PROMPT_VERSION = "scoring.v3";
+export const PROMPT_VERSION = "scoring.v4";
 export const EXTRACTION_PROMPT_VERSION = "capture.v1";
 export const OUTREACH_PROMPT_VERSION = "outreach.v1";
-export const COVER_LETTER_PROMPT_VERSION = "cover-letter.v1";
+export const COVER_LETTER_PROMPT_VERSION = "cover-letter.v2";
+export const TAILORED_CV_PROMPT_VERSION = "tailored-cv.v1";
 
 export const scoringModel = () => env().SCORING_MODEL;
 export const outreachModel = () => env().OUTREACH_MODEL;

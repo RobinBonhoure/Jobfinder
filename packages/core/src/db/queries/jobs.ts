@@ -1,17 +1,12 @@
 import { and, asc, desc, eq, gte, inArray, isNull, lte, notInArray, or, type SQL, sql } from "drizzle-orm";
 import type { SourceKind, TriageStatus } from "../../domain/enums";
 import { HYBRID_LOCAL_FLAG } from "../../filter/evaluate";
-import { PROMPT_VERSION, scoringModel } from "../../scoring/config";
+import { isCurrentScore } from "../../scoring/key";
 import { HIDING_CONTRACT_VERDICTS, HIDING_REMOTE_VERDICTS } from "../../scoring/schema";
 import { getDb } from "../client";
 import { applications, jobClusters, jobs, llmScores, sources } from "../schema";
 
-const scoreJoin = () =>
-  and(
-    eq(llmScores.contentHash, jobs.contentHash),
-    eq(llmScores.promptVersion, PROMPT_VERSION),
-    eq(llmScores.model, scoringModel()),
-  );
+const scoreJoin = () => isCurrentScore(jobs.contentHash);
 
 /**
  * Offres masquées par un verdict LLM éliminatoire. Un « hybride / sur site » reste visible
@@ -127,16 +122,7 @@ export async function getClusterDetail(clusterId: string) {
     .orderBy(asc(jobs.firstSeenAt));
   const canonical = members.find((m) => m.job.id === cluster.canonicalJobId) ?? members[0];
   const [score] = canonical
-    ? await db
-        .select()
-        .from(llmScores)
-        .where(
-          and(
-            eq(llmScores.contentHash, canonical.job.contentHash),
-            eq(llmScores.promptVersion, PROMPT_VERSION),
-            eq(llmScores.model, scoringModel()),
-          ),
-        )
+    ? await db.select().from(llmScores).where(isCurrentScore(canonical.job.contentHash))
     : [];
   const [application] = await db.select().from(applications).where(eq(applications.clusterId, clusterId));
   return { cluster, canonical, members, score: score ?? null, application: application ?? null };

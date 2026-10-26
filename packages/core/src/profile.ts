@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { z } from "zod";
 import { REMOTE_SCOPES } from "./domain/enums";
@@ -34,14 +35,29 @@ export function loadCriteria(): FilterCriteria {
   return readCached(profilePath("criteria.json"), (c) => FilterCriteria.parse(JSON.parse(c)));
 }
 
+function loadProfile(): { text: string; hash: string } {
+  return readCached(profilePath("cv.md"), (c) => {
+    const text = c.trim();
+    return { text, hash: createHash("sha256").update(text).digest("hex") };
+  });
+}
+
+/** Le Profil (profile/cv.md) : source de vérité unique des documents de candidature. */
 export function loadCv(): string {
-  return readCached(profilePath("cv.md"), (c) => c.trim());
+  return loadProfile().text;
+}
+
+/** Empreinte du Profil : fait partie de la clé de cache du scoring (modifier le Profil fait re-scorer). */
+export function profileHash(): string {
+  return loadProfile().hash;
 }
 
 export interface CandidateIdentity {
   name: string;
   email: string;
   website: string;
+  github: string;
+  linkedin: string;
   city: string;
 }
 
@@ -49,5 +65,7 @@ export const CANDIDATE: CandidateIdentity = {
   name: "Robin Bonhoure",
   email: "robin.bonhoure@outlook.fr",
   website: "https://robinbonhoure.com",
+  github: "https://github.com/RobinBonhoure",
+  linkedin: "https://www.linkedin.com/in/robinbonhoure/",
   city: "Toulouse",
 };

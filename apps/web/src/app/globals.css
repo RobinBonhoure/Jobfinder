@@ -123,3 +123,22 @@ kbd {
 .eyebrow {
   @apply text-xs font-semibold tracking-wider text-ink-3 uppercase;
 }
+
+/* Impression (CV ciblé) : seule la feuille A4 sort, sans la coque de l'app ni le défilement. */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  html,
+  body,
+  body main,
+  body main > div {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+  aside {
+    display: none;
+  }
+}

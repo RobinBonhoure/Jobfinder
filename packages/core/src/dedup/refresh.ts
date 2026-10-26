@@ -1,8 +1,8 @@
-import { and, eq, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { DbOrTx } from "../db/client";
 import { jobClusters, jobs, llmScores, sources } from "../db/schema";
 import type { ScoreStatus } from "../domain/enums";
-import { PROMPT_VERSION, scoringModel } from "../scoring/config";
+import { isCurrentScore } from "../scoring/key";
 import { sourcePriority } from "./keys";
 
 /**
@@ -44,13 +44,7 @@ export async function refreshCluster(tx: DbOrTx, clusterId: string): Promise<voi
     const [cached] = await tx
       .select({ status: llmScores.status, score: llmScores.score, attempts: llmScores.attempts })
       .from(llmScores)
-      .where(
-        and(
-          eq(llmScores.contentHash, canonical.contentHash),
-          eq(llmScores.promptVersion, PROMPT_VERSION),
-          eq(llmScores.model, scoringModel()),
-        ),
-      )
+      .where(isCurrentScore(canonical.contentHash))
       .limit(1);
     if (cached?.status === "ok") {
       scoreStatus = "done";

@@ -37,6 +37,7 @@ import {
   SOURCE_KINDS,
   TRIAGE_STATUSES,
 } from "../domain/enums";
+import type { TailoredCv } from "../domain/tailored-cv";
 
 // Conventions : noms SQL explicites en snake_case (pas d'option `casing`, compatibilité Drizzle 1.0).
 
@@ -228,6 +229,8 @@ export const llmScores = pgTable(
     contentHash: char("content_hash", { length: 64 }).notNull(),
     promptVersion: text("prompt_version").notNull(),
     model: text("model").notNull(),
+    /** Empreinte du Profil (profile/cv.md) au moment du scoring : le modifier fait re-scorer. */
+    profileHash: char("profile_hash", { length: 64 }).notNull().default(""),
     status: llmStatusEnum("status").notNull(),
     score: smallint("score"),
     justification: text("justification"),
@@ -244,7 +247,7 @@ export const llmScores = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [uniqueIndex("llm_scores_key_uq").on(t.contentHash, t.promptVersion, t.model)],
+  (t) => [uniqueIndex("llm_scores_key_uq").on(t.contentHash, t.promptVersion, t.model, t.profileHash)],
 );
 
 export const contacts = pgTable(
@@ -291,6 +294,8 @@ export const applications = pgTable(
     channel: text("channel"),
     draftSubject: text("draft_subject"),
     draftBody: text("draft_body"),
+    /** CV ciblé généré pour l'offre (réécrit à chaque génération ; le CV envoyé est le PDF imprimé). */
+    tailoredCv: jsonb("tailored_cv").$type<TailoredCv>(),
     notes: text("notes").notNull().default(""),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
