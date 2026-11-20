@@ -40,8 +40,9 @@ function readProfileFile<T>(name: string, parse: (raw: string) => T): ProfileFil
 /**
  * Écrit un fichier de profile/ si personne ne l'a modifié depuis sa lecture par le formulaire
  * (`expectedHash`), sinon CONFLICT. Écriture atomique : fichier temporaire puis renommage.
+ * Renvoie l'empreinte du nouveau contenu.
  */
-function writeProfileFile(name: string, content: string, expectedHash: string): void {
+function writeProfileFile(name: string, content: string, expectedHash: string): string {
   const path = profilePath(name);
   if (sha256(readFileSync(path, "utf8")) !== expectedHash) {
     throw new DomainError(
@@ -53,6 +54,7 @@ function writeProfileFile(name: string, content: string, expectedHash: string): 
   writeFileSync(tmp, content, "utf8");
   renameSync(tmp, path);
   cache.delete(path);
+  return sha256(content);
 }
 
 const normalizeText = (text: string) => `${text.replace(/\r\n?/g, "\n").trim()}\n`;
@@ -69,8 +71,8 @@ export function getIdentity(): Identity {
   return loadIdentity().value;
 }
 
-export function saveIdentity(identity: Identity, expectedHash: string): void {
-  writeProfileFile("identity.json", formatJson(IdentitySchema.parse(identity)), expectedHash);
+export function saveIdentity(identity: Identity, expectedHash: string): string {
+  return writeProfileFile("identity.json", formatJson(IdentitySchema.parse(identity)), expectedHash);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -81,10 +83,10 @@ export function loadProfileSource(): ProfileFile<string> {
   return readProfileFile("cv.md", (raw) => raw);
 }
 
-export function saveProfileSource(text: string, expectedHash: string): void {
+export function saveProfileSource(text: string, expectedHash: string): string {
   if (text.trim().length < 200)
     throw new DomainError("VALIDATION", "Profil vide ou presque : rien n'est enregistré");
-  writeProfileFile("cv.md", normalizeText(text), expectedHash);
+  return writeProfileFile("cv.md", normalizeText(text), expectedHash);
 }
 
 function identitySection(i: Identity): string {
@@ -149,7 +151,7 @@ export function loadCriteria(): FilterCriteria {
 }
 
 /** Valide (schéma et regex) puis écrit profile/criteria.json. Les lignes vides sont ignorées. */
-export function saveCriteria(input: CriteriaDocument, expectedHash: string): void {
+export function saveCriteria(input: CriteriaDocument, expectedHash: string): string {
   const clean = (list: string[]) => list.map((s) => s.trim()).filter(Boolean);
   const { $comment, ...criteria } = CriteriaDocument.parse(input);
   const doc = {
@@ -167,7 +169,7 @@ export function saveCriteria(input: CriteriaDocument, expectedHash: string): voi
   const checked = CriteriaDocument.parse(doc);
   const errors = invalidPatterns(checked);
   if (errors.length > 0) throw new DomainError("VALIDATION", errors.join(" ; "));
-  writeProfileFile("criteria.json", formatJson(doc), expectedHash);
+  return writeProfileFile("criteria.json", formatJson(doc), expectedHash);
 }
 
 /** Signature des lettres et des messages. */

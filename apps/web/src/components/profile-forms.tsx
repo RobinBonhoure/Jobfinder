@@ -1,112 +1,16 @@
 "use client";
 
-import {
-  type Identity,
-  IdentitySchema,
-  joinMarkdownSections,
-  type MarkdownSection,
-  splitMarkdownSections,
-} from "@jobhunt/core/domain";
+import { joinMarkdownSections, type MarkdownSection, splitMarkdownSections } from "@jobhunt/core/domain";
 import { useRef, useState } from "react";
-import { saveIdentityAction, saveProfileAction } from "@/actions/profile";
+import { saveProfileAction } from "@/actions/profile";
 import { useSave, useUnsavedChanges } from "@/lib/use-save";
-import { autoGrowClass, Field, fieldClass, ListEditor, SaveBar } from "./form-kit";
+import { autoGrowClass, SaveBar } from "./form-kit";
 import { buttonClass, inputClass } from "./ui";
 
 const rescoreLabel = (n: number) =>
   n > 0
     ? `Enregistrer (relance le scoring de ${n} offre${n > 1 ? "s" : ""} ouverte${n > 1 ? "s" : ""})`
     : "Enregistrer";
-
-const IDENTITY_FIELDS = [
-  { key: "name", label: "Nom", type: "text", placeholder: "Prénom Nom" },
-  { key: "city", label: "Ville", type: "text", placeholder: "Toulouse" },
-  { key: "email", label: "E-mail", type: "email", placeholder: "prenom@exemple.fr" },
-  { key: "website", label: "Site", type: "url", placeholder: "https://…" },
-  { key: "github", label: "GitHub", type: "url", placeholder: "https://github.com/…" },
-  { key: "linkedin", label: "LinkedIn", type: "url", placeholder: "https://www.linkedin.com/in/…" },
-] as const;
-
-type IdentityTextKey = (typeof IDENTITY_FIELDS)[number]["key"];
-
-/** Premier message d'erreur zod du champ, ou `null`. */
-function fieldError(key: IdentityTextKey, value: string): string | null {
-  const res = IdentitySchema.shape[key].safeParse(value);
-  return res.success ? null : (res.error.issues[0]?.message ?? "Valeur invalide");
-}
-
-export function IdentityForm({
-  initial,
-  hash,
-  rescoreCount,
-}: {
-  initial: Identity;
-  hash: string;
-  rescoreCount: number;
-}) {
-  const [draft, setDraft] = useState<Identity>(initial);
-  const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
-  const { pending, message, save } = useSave();
-  const scope = useRef<HTMLDivElement>(null);
-
-  const value: Identity = { ...draft, languages: draft.languages.map((l) => l.trim()).filter(Boolean) };
-  const dirty = JSON.stringify(value) !== JSON.stringify(initial);
-  const errors = Object.fromEntries(IDENTITY_FIELDS.map((f) => [f.key, fieldError(f.key, value[f.key])]));
-  const invalid = !IdentitySchema.safeParse(value).success;
-
-  const onSave = () => {
-    setTouched(new Set(IDENTITY_FIELDS.map((f) => f.key)));
-    if (dirty && !invalid && !pending) save(() => saveIdentityAction(value, hash));
-  };
-  useUnsavedChanges(scope, dirty, onSave);
-
-  return (
-    <div ref={scope} className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2">
-        {IDENTITY_FIELDS.map((f) => {
-          const id = `identity-${f.key}`;
-          const error = touched.has(f.key) ? errors[f.key] : null;
-          return (
-            <Field key={f.key} id={id} label={f.label} error={error}>
-              <input
-                id={id}
-                type={f.type}
-                className={fieldClass(Boolean(error))}
-                placeholder={f.placeholder}
-                aria-invalid={Boolean(error)}
-                aria-describedby={error ? `${id}-error` : undefined}
-                value={draft[f.key]}
-                onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}
-                onBlur={() => setTouched(new Set(touched).add(f.key))}
-              />
-            </Field>
-          );
-        })}
-      </div>
-      <Field
-        id="identity-languages"
-        label="Langues"
-        hint="Une langue par ligne, avec le niveau."
-        error={value.languages.length === 0 ? "Au moins une langue" : null}
-      >
-        <ListEditor
-          id="identity-languages"
-          items={draft.languages}
-          onChange={(languages) => setDraft({ ...draft, languages })}
-          addPlaceholder="Ajouter une langue : espagnol A2…"
-        />
-      </Field>
-      <SaveBar
-        label={rescoreLabel(rescoreCount)}
-        dirty={dirty}
-        pending={pending}
-        message={message}
-        blocker={invalid ? "Corrige les champs en rouge" : null}
-        onSave={onSave}
-      />
-    </div>
-  );
-}
 
 // ---------------------------------------------------------------------------------------------
 // Profil (cv.md) : édition section par section, ou en Markdown brut.

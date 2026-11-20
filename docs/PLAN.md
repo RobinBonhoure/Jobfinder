@@ -704,9 +704,12 @@ Section « CV ciblé » sur la fiche d'une offre. Même appel que la lettre (`OU
 
 ### 7.9 CV général, Profil et Critères modifiables dans l'app (ADR-009)
 
-- **CV général** (`core/outreach/general-cv.ts`) : un par langue (fr, en), sans offre. `OUTREACH_MODEL`, prompt `general-cv.v1.md`, sortie `GeneralCvSchema` (le contenu du CV ciblé sans `gaps`). Rangé dans la table `general_cvs` (clé : langue) avec l'empreinte du Profil à la génération : différente de l'actuelle, le CV est signalé périmé. Régénération manuelle uniquement. Page `/profile/cv/[language]`, même gabarit que le CV ciblé.
-- **Page Profil** (`/profile`) : CV généraux, formulaire d'Identité (`profile/identity.json`), éditeur Markdown de `profile/cv.md`. Enregistrer change l'empreinte du Profil : les offres ouvertes repartent au scoring à la fenêtre suivante (le bouton en donne le nombre).
-- **Page Critères** (`/criteria`) : une zone par liste, un motif par ligne, validation des regex avant écriture, puis `refilterOpenJobs`.
+- **CV général** (`core/outreach/general-cv.ts`) : un par langue (fr, en), sans offre. `OUTREACH_MODEL`, prompt `general-cv.v1.md`, sortie `GeneralCvSchema` (le contenu du CV ciblé sans `gaps`). Rangé dans la table `general_cvs` (clé : langue) avec l'empreinte du Profil à la génération : différente de l'actuelle, le CV est signalé périmé. Régénération manuelle uniquement. Page d'impression `/profile/cv/[language]`, même gabarit que le CV ciblé.
+- **Admin** (`/admin`, une entrée dans la barre latérale ; `/profile` et `/criteria` y redirigent) : onglets Identité, Profil, CV généraux, Critères, sur le modèle des réglages de Linear. Toasts et combobox via Base UI (ADR-011).
+- **Identité** (`/admin/identity`) : chaque champ s'enregistre quand on le quitte, s'il est valide ; un toast propose « Annuler ».
+- **Profil** (`/admin/profile`) : éditeur de `profile/cv.md`. Publier change l'empreinte du Profil : les offres ouvertes repartent au scoring à la fenêtre suivante (le bouton en donne le nombre).
+- **CV généraux** (`/admin/cvs`) : génération et régénération par langue.
+- **Critères** (`/admin/criteria`) : listes éditables, validation avant écriture, puis `refilterOpenJobs`.
 - Écriture des fichiers par `core/src/profile.ts` : refus si le fichier a changé depuis son chargement (empreinte), écriture atomique, JSON formaté comme Biome. L'app ne lance jamais git.
 
 ---

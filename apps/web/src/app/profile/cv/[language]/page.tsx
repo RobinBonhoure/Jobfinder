@@ -19,13 +19,13 @@ export default async function GeneralCvPage({ params }: PageProps<"/profile/cv/[
   return (
     <div className="space-y-4 px-8 py-5 print:p-0">
       <div className="mx-auto flex max-w-[210mm] items-center justify-between gap-4 print:hidden">
-        <Link href="/profile" className="text-xs text-ink-3 hover:text-ink hover:underline">
-          ← Profil · CV général ({cvLanguageLabel[language].toLowerCase()})
+        <Link href="/admin/cvs" className="text-xs text-ink-3 hover:text-ink hover:underline">
+          ← Admin · CV général ({cvLanguageLabel[language].toLowerCase()})
         </Link>
         {entry && (
           <div className="flex items-center gap-3">
             {entry.stale && (
-              <Badge tone="warn" title="Régénère-le depuis la page Profil">
+              <Badge tone="warn" title="Régénère-le depuis l'onglet CV généraux">
                 Profil modifié depuis la génération
               </Badge>
             )}
@@ -41,7 +41,7 @@ export default async function GeneralCvPage({ params }: PageProps<"/profile/cv/[
         <CvSheet cv={entry.content} identity={getIdentity()} />
       ) : (
         <EmptyState title="Pas encore de CV général dans cette langue">
-          Génère-le depuis la page <Link href="/profile">Profil</Link>.
+          Génère-le depuis l'onglet <Link href="/admin/cvs">CV généraux</Link>.
         </EmptyState>
       )}
     </div>
