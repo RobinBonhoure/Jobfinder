@@ -32,6 +32,7 @@
 | `vitest` | **5.0.1** | `^22.12 \|\| ^24 \|\| >=26` | npm | Tests de `core` |
 | `dotenv` | **17.4.2** | `>=12` | npm | Chargement de `.env` (worker et scripts) |
 | `linkedom` | **0.18.13** | — | npm | `htmlToText`, parsing des pages de contact |
+| `@base-ui/react` | **1.9.0** (2026-10-09) | — (peer : React `^17 \|\| ^18 \|\| ^19`, `date-fns` optionnel) | npm, vérifié le 2026-11-20 | Composants interactifs de l'admin (ADR-011) |
 | `fast-xml-parser` | **5.11.1** | — | npm | Flux RSS (Teamtailor) |
 | `@types/node` | **24.13.5** (ligne 24) | — | npm | |
 
@@ -56,6 +57,7 @@ Modèles Claude (skill `claude-api`, table datée du 2026-06-24, et doc structur
 | `babel-plugin-react-compiler` | 1.0.0 | React Compiler non activé (pas de besoin, builds plus lents). |
 | `@typescript/typescript6` | 6.0.2 | Seulement utile avec typescript-eslint (ADR-007). |
 | `@mozilla/readability` | 0.6.0 | La capture envoie `innerText` ou la sélection ; l'extraction se fait par LLM. |
+| `radix-ui` | 1.8.1 (vu le 2026-11-20) | Pas de combobox (ADR-011). |
 | `rss-parser` | 3.13.0 | `fast-xml-parser` suffit et expose les balises namespacées (`tt:*`). |
 
 ---
