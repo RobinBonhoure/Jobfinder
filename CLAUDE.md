@@ -16,7 +16,7 @@ apps/web         Next.js 16 App Router : UI (Server Components), server actions,
 apps/worker      Processus Node : fenêtres croner (7 h, 12 h, 17 h, 22 h + démarrage) → sources dues → scoring
 apps/extension   Chrome MV3, JS pur, aucun build, n'importe pas core
 packages/core    TOUTE la logique métier + schéma Drizzle (consommé en source TS)
-profile/         cv.md (le Profil, voir GLOSSARY.md), criteria.json, boards.json : données de Robin, versionnées (relues à chaud)
+profile/         cv.md (le Profil, voir GLOSSARY.md), identity.json, criteria.json, boards.json : données de Robin, versionnées (relues à chaud, modifiables depuis /profile et /criteria, ADR-009)
 docs/            plan, roadmap, ADR, stack, sources
 ```
 
@@ -29,7 +29,7 @@ Organisation de `packages/core` (exports par sous-chemin, voir `package.json#exp
 - `src/clusters/` + `src/applications/` (tri, fusion, repêchage, pipeline), `src/capture/`, `src/companies/`, `src/contacts/`, `src/outreach/`, `src/maintenance/`
 - `src/http/client.ts` : client HTTP unique (retry, Retry-After, throttle par hôte, User-Agent)
 - `src/env.ts` : **seul** endroit qui lit `process.env` ; `src/paths.ts` / `src/profile.ts` : accès à `profile/`
-- `prompts/*.vN.md` : prompts LLM versionnés (`scoring`, `capture`, `outreach`, `cover-letter`, `tailored-cv`)
+- `prompts/*.vN.md` : prompts LLM versionnés (`scoring`, `capture`, `outreach`, `cover-letter`, `tailored-cv`, `general-cv`)
 - `drizzle/` : migrations SQL générées (+ `0000_extensions.sql` écrite à la main)
 - `test/` : unitaires (fixtures réelles) + `db.integration.test.ts` (base de test dédiée)
 

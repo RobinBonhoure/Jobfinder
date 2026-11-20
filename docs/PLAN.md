@@ -695,12 +695,19 @@ Bouton « Générer la lettre de motivation » sur la fiche d'une offre. Appel s
 
 ### 7.8 CV ciblé (`core/outreach/tailored-cv.ts`)
 
-Section « CV ciblé » sur la fiche d'une offre. Même appel que la lettre (`OUTREACH_MODEL`, prompt `tailored-cv.v1.md`, mêmes variables d'offre via `loadOfferForWriting`), sortie structurée `TailoredCvSchema` (`domain/tailored-cv.ts`) : intitulé, accroche, expériences et puces choisies et réordonnées, projets, compétences, formation, langues, `gaps`.
+Section « CV ciblé » sur la fiche d'une offre. Même appel que la lettre (`OUTREACH_MODEL`, prompt `tailored-cv.v1.md`, mêmes variables d'offre via `loadOfferForWriting`), sortie structurée `TailoredCvSchema` (`domain/cv.ts`) : intitulé, accroche, expériences et puces choisies et réordonnées, projets, compétences, formation, langues, `gaps`.
 
-- Le modèle ne produit que le contenu, dans la langue de l'offre ; l'identité vient de `CANDIDATE`, la mise en page d'un gabarit fixe (`/jobs/[id]/cv`, feuille A4).
+- Le modèle ne produit que le contenu, dans la langue de l'offre ; l'Identité vient de `profile/identity.json`, la mise en page du gabarit A4 commun (`components/cv-sheet.tsx`, page `/jobs/[id]/cv`).
 - Rangé dans `applications.tailored_cv` ; régénérer l'écrase (confirmation). Pas d'historique : le CV envoyé est le PDF imprimé.
 - Retouches : le texte de la feuille est modifiable directement avant « Imprimer → PDF », sans enregistrement. Une correction durable va dans le Profil ; une consigne ponctuelle passe par le champ « consignes ».
-- Aucune dépendance PDF : l'impression du navigateur suffit (`@media print` dans `globals.css`).
+- Aucune dépendance PDF : l'impression du navigateur suffit (`@media print` dans `globals.css`). Un badge signale une feuille qui dépasse une page A4.
+
+### 7.9 CV général, Profil et Critères modifiables dans l'app (ADR-009)
+
+- **CV général** (`core/outreach/general-cv.ts`) : un par langue (fr, en), sans offre. `OUTREACH_MODEL`, prompt `general-cv.v1.md`, sortie `GeneralCvSchema` (le contenu du CV ciblé sans `gaps`). Rangé dans la table `general_cvs` (clé : langue) avec l'empreinte du Profil à la génération : différente de l'actuelle, le CV est signalé périmé. Régénération manuelle uniquement. Page `/profile/cv/[language]`, même gabarit que le CV ciblé.
+- **Page Profil** (`/profile`) : CV généraux, formulaire d'Identité (`profile/identity.json`), éditeur Markdown de `profile/cv.md`. Enregistrer change l'empreinte du Profil : les offres ouvertes repartent au scoring à la fenêtre suivante (le bouton en donne le nombre).
+- **Page Critères** (`/criteria`) : une zone par liste, un motif par ligne, validation des regex avant écriture, puis `refilterOpenJobs`.
+- Écriture des fichiers par `core/src/profile.ts` : refus si le fichier a changé depuis son chargement (empreinte), écriture atomique, JSON formaté comme Biome. L'app ne lance jamais git.
 
 ---
 

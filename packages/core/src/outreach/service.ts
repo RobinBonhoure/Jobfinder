@@ -9,7 +9,7 @@ import { nextActionFor } from "../domain/pipeline";
 import { HttpClient } from "../http/client";
 import { errorMessage } from "../logger";
 import { htmlToText } from "../normalize/text";
-import { CANDIDATE, loadCv } from "../profile";
+import { candidateSignature, getIdentity, loadCv } from "../profile";
 import { getAnthropic, isTransientLlmError } from "../scoring/anthropic";
 import { OUTREACH_PROMPT_VERSION, outreachModel, WRITING_REQUEST } from "../scoring/config";
 import { loadPrompt, render } from "../scoring/prompt";
@@ -25,13 +25,11 @@ export function privacyNotice(source: string): string {
   const origin = source.startsWith("manual:") ? source.slice("manual:".length) : source;
   return [
     "—",
-    `Information : ${CANDIDATE.name} vous contacte à titre personnel, dans le cadre de sa recherche d'emploi.`,
+    `Information : ${getIdentity().name} vous contacte à titre personnel, dans le cadre de sa recherche d'emploi.`,
     `Votre adresse provient de : ${origin}. Elle n'est utilisée que pour cette candidature et son suivi,`,
     `et sera supprimée à la fin de ma recherche. Sur simple réponse, je la supprime immédiatement.`,
   ].join("\n");
 }
-
-const signature = () => `${CANDIDATE.name} — ${CANDIDATE.website} — ${CANDIDATE.email}`;
 
 /** Extrait du site : page d'accueil seulement (appel unique, déclenché par Robin). */
 async function siteExcerpt(domain: string | null): Promise<string> {
@@ -70,7 +68,7 @@ export async function generateOutreachDraft(companyId: string, contactId: string
     const res = await client.messages.parse({
       model: outreachModel(),
       max_tokens: WRITING_REQUEST.max_tokens,
-      system: render(prompt.system, { CV: loadCv(), SIGNATURE: signature() }),
+      system: render(prompt.system, { CV: loadCv(), SIGNATURE: candidateSignature() }),
       messages: [
         {
           role: "user",

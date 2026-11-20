@@ -186,6 +186,20 @@ export interface ScorePendingSummary {
   fatalError?: string;
 }
 
+/** Offres ouvertes, déjà scorées et non écartées : celles qu'un changement de clé fait re-scorer. */
+const rescorable = () =>
+  and(
+    inArray(jobClusters.scoreStatus, ["done", "failed"]),
+    isNull(jobClusters.closedAt),
+    ne(jobClusters.triage, "dismissed"),
+  );
+
+/** Nombre d'offres qu'une modification du Profil renverra au scoring. */
+export async function countRescorableOffers(): Promise<number> {
+  const [row] = await getDb().select({ n: sql<number>`count(*)::int` }).from(jobClusters).where(rescorable());
+  return row?.n ?? 0;
+}
+
 /**
  * Remet en attente les offres ouvertes déjà scorées dont le score ne correspond plus à la clé courante
  * (prompt, modèle ou Profil modifié). Les offres écartées ne sont pas re-scorées.
@@ -197,9 +211,7 @@ export async function requeueStaleScores(): Promise<number> {
     .set({ scoreStatus: "pending" })
     .where(
       and(
-        inArray(jobClusters.scoreStatus, ["done", "failed"]),
-        isNull(jobClusters.closedAt),
-        ne(jobClusters.triage, "dismissed"),
+        rescorable(),
         notExists(
           db
             .select({ one: sql`1` })

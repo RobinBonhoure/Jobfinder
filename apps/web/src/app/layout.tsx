@@ -46,6 +46,9 @@ async function Sidebar({ theme }: { theme: Theme }) {
       <div className="mx-2 my-2 border-t border-line" />
       <NavLink href="/companies" label="Spontanées" />
       <NavLink href="/sources" label="Sources" count={counts.brokenSources + counts.disabledBySystem} alert />
+      <div className="mx-2 my-2 border-t border-line" />
+      <NavLink href="/profile" label="Profil" />
+      <NavLink href="/criteria" label="Critères" />
       <div className="mt-auto space-y-3 px-1">
         <div className="space-y-1 px-2 text-xs text-ink-3">
           <p title={hb?.lastTickAt?.toISOString()} className="flex items-center gap-1.5">

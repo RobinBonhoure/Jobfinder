@@ -6,7 +6,7 @@ import { getDb } from "../db/client";
 import { applications } from "../db/schema";
 import { DomainError } from "../domain/action-result";
 import { errorMessage } from "../logger";
-import { CANDIDATE, loadCv } from "../profile";
+import { candidateSignature, loadCv } from "../profile";
 import { getAnthropic, isTransientLlmError } from "../scoring/anthropic";
 import { COVER_LETTER_PROMPT_VERSION, outreachModel, WRITING_REQUEST } from "../scoring/config";
 import { loadPrompt, render } from "../scoring/prompt";
@@ -44,7 +44,7 @@ export async function generateCoverLetter(clusterId: string, extra?: string): Pr
       max_tokens: WRITING_REQUEST.max_tokens,
       system: render(prompt.system, {
         CV: loadCv(),
-        SIGNATURE: `${CANDIDATE.name} — ${CANDIDATE.website} — ${CANDIDATE.email}`,
+        SIGNATURE: candidateSignature(),
       }),
       messages: [
         { role: "user", content: render(prompt.user, { ...offer, extra: extra?.trim() || "aucune" }) },

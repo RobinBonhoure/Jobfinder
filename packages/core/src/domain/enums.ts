@@ -92,3 +92,7 @@ export const CONSENT_BASES = [
   "explicit_consent",
 ] as const;
 export type ConsentBasis = (typeof CONSENT_BASES)[number];
+
+/** Langues des CV (ciblés et généraux). */
+export const CV_LANGUAGES = ["fr", "en"] as const;
+export type CvLanguage = (typeof CV_LANGUAGES)[number];

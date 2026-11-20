@@ -1,6 +1,6 @@
 import type { ContractType, RemotePolicy, RemoteScope, Seniority } from "../domain/enums";
+import { compilePattern, type FilterCriteria } from "../domain/profile";
 import { fold, normalizeCompanyName } from "../normalize/text";
-import type { FilterCriteria } from "../profile";
 
 export interface FilterInput {
   title: string;
@@ -29,7 +29,7 @@ const compiled = new WeakMap<FilterCriteria, Record<string, RegExp[]>>();
 function regexes(c: FilterCriteria): Record<string, RegExp[]> {
   let r = compiled.get(c);
   if (!r) {
-    const mk = (list: string[]) => list.map((p) => new RegExp(p, "i"));
+    const mk = (list: string[]) => list.map(compilePattern);
     r = {
       role: mk(c.roleTitlePatterns),
       required: mk(c.requiredStack),

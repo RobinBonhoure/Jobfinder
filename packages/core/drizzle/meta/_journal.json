@@ -22,6 +22,13 @@
       "when": 1793026466266,
       "tag": "0002_profile_hash_tailored_cv",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795171209051,
+      "tag": "0003_general_cvs",
+      "breakpoints": true
     }
   ]
 }

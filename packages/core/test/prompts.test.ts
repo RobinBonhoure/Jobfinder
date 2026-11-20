@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { parseStoredTailoredCv } from "../src/domain/tailored-cv";
+import { parseStoredTailoredCv } from "../src/domain/cv";
 import {
   COVER_LETTER_PROMPT_VERSION,
   EXTRACTION_PROMPT_VERSION,
+  GENERAL_CV_PROMPT_VERSION,
   OUTREACH_PROMPT_VERSION,
   PROMPT_VERSION,
   TAILORED_CV_PROMPT_VERSION,
@@ -15,6 +16,7 @@ const VERSIONS = [
   OUTREACH_PROMPT_VERSION,
   COVER_LETTER_PROMPT_VERSION,
   TAILORED_CV_PROMPT_VERSION,
+  GENERAL_CV_PROMPT_VERSION,
 ];
 
 /** Variables d'offre fournies par loadOfferForWriting (lettre et CV ciblé). */
@@ -34,6 +36,7 @@ const OFFER_VARS = {
 const VARS: Record<string, Record<string, string>> = {
   [COVER_LETTER_PROMPT_VERSION]: { CV: "cv", SIGNATURE: "signature", ...OFFER_VARS },
   [TAILORED_CV_PROMPT_VERSION]: { CV: "cv", ...OFFER_VARS },
+  [GENERAL_CV_PROMPT_VERSION]: { CV: "cv", language: "français (fr)" },
 };
 
 describe("prompts", () => {

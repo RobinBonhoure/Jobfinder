@@ -1,14 +1,6 @@
-# Profil — Robin Bonhoure
-
 > Source de vérité unique pour le scoring, les lettres de motivation et les CV ciblés.
 > Tout ce qui n'est pas écrit ici n'existe pas pour les générateurs. Chaque compétence porte un **niveau de preuve** :
 > **production** (utilisé en entreprise sur un produit livré) · **perso** (projets personnels) · **formation** (exercices de formation uniquement) · **notions**.
-
-## Identité
-
-- Robin Bonhoure, Toulouse (31500)
-- robin.bonhoure@outlook.fr · https://robinbonhoure.com · https://github.com/RobinBonhoure · https://www.linkedin.com/in/robinbonhoure/
-- Langues : français (langue maternelle), anglais B2 (lecture et écriture techniques à l'aise)
 
 ## Conditions recherchées
 

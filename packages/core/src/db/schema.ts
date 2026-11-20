@@ -18,6 +18,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { GeneralCv, TailoredCv } from "../domain/cv";
 import {
   APPLICATION_EVENT_TYPES,
   APPLICATION_KINDS,
@@ -26,6 +27,7 @@ import {
   CONTACT_KINDS,
   CONTRACT_TYPES,
   CONTRACT_VERDICTS,
+  CV_LANGUAGES,
   FILTER_STATUSES,
   OUTREACH_STATUSES,
   REMOTE_POLICIES,
@@ -37,7 +39,6 @@ import {
   SOURCE_KINDS,
   TRIAGE_STATUSES,
 } from "../domain/enums";
-import type { TailoredCv } from "../domain/tailored-cv";
 
 // Conventions : noms SQL explicites en snake_case (pas d'option `casing`, compatibilité Drizzle 1.0).
 
@@ -68,6 +69,7 @@ export const applicationEventTypeEnum = pgEnum("application_event_type", APPLICA
 export const outreachStatusEnum = pgEnum("outreach_status", OUTREACH_STATUSES);
 export const contactKindEnum = pgEnum("contact_kind", CONTACT_KINDS);
 export const consentBasisEnum = pgEnum("consent_basis", CONSENT_BASES);
+export const cvLanguageEnum = pgEnum("cv_language", CV_LANGUAGES);
 
 export const companies = pgTable(
   "companies",
@@ -310,6 +312,17 @@ export const applications = pgTable(
     ),
   ],
 );
+
+/** CV généraux (un par langue), produits à partir du Profil ; régénérer écrase la ligne. */
+export const generalCvs = pgTable("general_cvs", {
+  language: cvLanguageEnum("language").primaryKey(),
+  content: jsonb("content").$type<GeneralCv>().notNull(),
+  /** Empreinte du Profil à la génération : différente de l'actuelle = CV périmé. */
+  profileHash: char("profile_hash", { length: 64 }).notNull(),
+  promptVersion: text("prompt_version").notNull(),
+  model: text("model").notNull(),
+  generatedAt: tstz("generated_at").notNull().defaultNow(),
+});
 
 export const applicationEvents = pgTable(
   "application_events",

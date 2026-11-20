@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { CV_LANGUAGES, type CvLanguage } from "./enums";
 
 /**
- * Contenu d'un CV ciblé, produit par le LLM à partir du Profil et mis en page par un gabarit fixe.
- * L'identité (nom, contacts) n'en fait pas partie : elle vient de CANDIDATE, jamais du modèle.
+ * Contenu d'un CV (ciblé ou général), produit par le LLM à partir du Profil et mis en page par un gabarit fixe.
+ * L'Identité (nom, contacts) n'en fait pas partie : elle vient de profile/identity.json, jamais du modèle.
  */
-export const TailoredCvSchema = z.object({
-  language: z.enum(["fr", "en"]),
+export const CvContentSchema = z.object({
+  language: z.enum(CV_LANGUAGES),
   headline: z.string(),
   summary: z.string(),
   experiences: z.array(
@@ -31,12 +32,23 @@ export const TailoredCvSchema = z.object({
   education: z.array(z.object({ period: z.string(), title: z.string(), school: z.string() })),
   languages: z.array(z.string()),
   interests: z.array(z.string()),
+});
+export type CvContent = z.infer<typeof CvContentSchema>;
+
+/** CV ciblé : le contenu, plus les exigences de l'offre absentes du Profil. */
+export const TailoredCvSchema = CvContentSchema.extend({
   /** Exigences de l'offre absentes du Profil : à préparer pour l'entretien, jamais imprimées. */
   gaps: z.array(z.string()),
 });
 export type TailoredCv = z.infer<typeof TailoredCvSchema>;
 
-export const tailoredCvHeadings = {
+/** CV général : sans offre, donc sans écarts à préparer. */
+export const GeneralCvSchema = CvContentSchema;
+export type GeneralCv = CvContent;
+
+export const cvLanguageLabel: Record<CvLanguage, string> = { fr: "Français", en: "Anglais" };
+
+export const cvHeadings = {
   fr: {
     experience: "Expérience",
     projects: "Projets",
@@ -53,10 +65,16 @@ export const tailoredCvHeadings = {
     languages: "Languages",
     interests: "Interests",
   },
-} as const satisfies Record<TailoredCv["language"], Record<string, string>>;
+} as const satisfies Record<CvLanguage, Record<string, string>>;
 
 /** Relit un CV ciblé stocké en base (jsonb) : null s'il est absent ou d'un ancien format. */
 export function parseStoredTailoredCv(value: unknown): TailoredCv | null {
   const parsed = TailoredCvSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
+
+/** Relit un CV général stocké en base (jsonb) : null s'il est absent ou d'un ancien format. */
+export function parseStoredGeneralCv(value: unknown): GeneralCv | null {
+  const parsed = GeneralCvSchema.safeParse(value);
   return parsed.success ? parsed.data : null;
 }

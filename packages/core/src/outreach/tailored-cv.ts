@@ -4,7 +4,7 @@ import { logApplicationEvent } from "../applications/service";
 import { getDb } from "../db/client";
 import { applications } from "../db/schema";
 import { DomainError } from "../domain/action-result";
-import { type TailoredCv, TailoredCvSchema } from "../domain/tailored-cv";
+import { type TailoredCv, TailoredCvSchema } from "../domain/cv";
 import { errorMessage } from "../logger";
 import { loadCv } from "../profile";
 import { getAnthropic, isTransientLlmError } from "../scoring/anthropic";

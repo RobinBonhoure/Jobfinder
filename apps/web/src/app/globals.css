@@ -124,7 +124,13 @@ kbd {
   @apply text-xs font-semibold tracking-wider text-ink-3 uppercase;
 }
 
-/* Impression (CV ciblé) : seule la feuille A4 sort, sans la coque de l'app ni le défilement. */
+/* Feuille de CV : garde les fonds colorés (puces de stack) à l'impression. */
+.cv-sheet {
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* Impression (CV) : seule la feuille A4 sort, sans la coque de l'app ni le défilement. */
 @media print {
   @page {
     size: A4;

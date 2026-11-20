@@ -1,0 +1,72 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { CriteriaDocument, IdentitySchema, invalidPatterns, linesToList } from "../src/domain/profile";
+import { formatJson } from "../src/json";
+import { profilePath } from "../src/paths";
+import { composeProfileText } from "../src/profile";
+
+const identity = IdentitySchema.parse({
+  name: "Robin Bonhoure",
+  city: "Toulouse",
+  email: "robin@example.com",
+  website: "https://example.com",
+  github: "https://github.com/example",
+  linkedin: "https://www.linkedin.com/in/example/",
+  languages: ["français (langue maternelle)", "anglais B2"],
+});
+
+describe("formatJson", () => {
+  // Les fichiers écrits par l'app doivent rester conformes à `pnpm lint` (Biome les formate).
+  it.each(["criteria.json", "identity.json"])("réécrit profile/%s à l'identique", (name) => {
+    const raw = readFileSync(profilePath(name), "utf8");
+    expect(formatJson(JSON.parse(raw))).toBe(raw);
+  });
+
+  it("garde un tableau court sur une ligne et déplie un tableau long", () => {
+    const out = formatJson({ short: ["a", "b"], long: Array.from({ length: 20 }, (_, i) => `motif-${i}`) });
+    expect(out).toContain('"short": ["a", "b"],');
+    expect(out).toContain('"long": [\n    "motif-0",');
+  });
+});
+
+describe("critères de filtrage", () => {
+  const base = CriteriaDocument.parse({ roleTitlePatterns: ["\\bdev\\b"], requiredStack: ["\\breact\\b"] });
+
+  it("accepte des motifs valides", () => {
+    expect(invalidPatterns(base)).toEqual([]);
+  });
+
+  it("signale un motif invalide avec sa liste et sa ligne", () => {
+    const errors = invalidPatterns({ ...base, titleExclusions: ["\\bok\\b", "(sans fin"] });
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatch(/« Exclusions sur le titre », ligne 2/);
+  });
+
+  it("ne valide pas les noms d'entreprise comme des motifs", () => {
+    expect(invalidPatterns({ ...base, companyExclusions: ["Acme (France)"] } as typeof base)).toEqual([]);
+  });
+
+  it("découpe une zone de texte en lignes utiles", () => {
+    expect(linesToList("  a \n\n b\r\n")).toEqual(["a", "b"]);
+  });
+});
+
+describe("Profil composé", () => {
+  it("insère l'Identité après le préambule, avant la première section", () => {
+    const text = composeProfileText(identity, "> Préambule.\n\n## Synthèse\n\nTexte.");
+    expect(text).toBe(
+      [
+        "# Profil — Robin Bonhoure",
+        "> Préambule.",
+        "## Identité\n\n- Robin Bonhoure, Toulouse\n- robin@example.com · https://example.com · https://github.com/example · https://www.linkedin.com/in/example/\n- Langues : français (langue maternelle), anglais B2",
+        "## Synthèse\n\nTexte.",
+      ].join("\n\n"),
+    );
+  });
+
+  it("place l'Identité en tête sans préambule", () => {
+    expect(composeProfileText(identity, "## Synthèse")).toMatch(
+      /^# Profil — Robin Bonhoure\n\n## Identité\n/,
+    );
+  });
+});
