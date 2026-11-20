@@ -6,5 +6,7 @@ export * from "./facts";
 export * from "./job";
 export * from "./labels";
 export * from "./mail";
+export * from "./markdown-sections";
 export * from "./pipeline";
 export * from "./profile";
+export * from "./text";

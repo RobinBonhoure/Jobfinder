@@ -1,4 +1,7 @@
 import { parseHTML } from "linkedom";
+import { fold } from "../domain/text";
+
+export { fold, stripAccents } from "../domain/text";
 
 const ENTITY_MAP: Record<string, string> = {
   "&amp;": "&",
@@ -41,19 +44,6 @@ export function normalizeWhitespace(text: string): string {
     .replace(/[\t\f\v    ]+/g, " ")
     .replace(/ *\n */g, "\n")
     .replace(/\n{2,}/g, "\n")
-    .trim();
-}
-
-export function stripAccents(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "");
-}
-
-/** Forme de comparaison : minuscules, sans accents, ponctuation → espace. */
-export function fold(text: string): string {
-  return stripAccents(text)
-    .toLowerCase()
-    .replace(/[^a-z0-9+#.]+/g, " ")
-    .replace(/\s+/g, " ")
     .trim();
 }
 

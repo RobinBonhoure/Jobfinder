@@ -55,6 +55,8 @@ const EXCLUDED_CONTRACTS: ReadonlySet<ContractType> = new Set([
 ]);
 
 /**
+ * Le testeur de /criteria décrit chaque liste par `criteriaListInfo` (effet, texte ciblé) : le garder aligné.
+ *
  * Filtre déterministe (PLAN §7.1) : ne rejette que l'explicite. Les cas ambigus passent avec un flag.
  * `advisory` : les raisons sont calculées mais l'offre passe quand même (capture manuelle, repêchage).
  */

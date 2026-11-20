@@ -1,6 +1,15 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CriteriaDocument, IdentitySchema, invalidPatterns, linesToList } from "../src/domain/profile";
+import { joinMarkdownSections, splitMarkdownSections } from "../src/domain/markdown-sections";
+import {
+  CriteriaDocument,
+  foldSample,
+  IdentitySchema,
+  invalidPatterns,
+  linesToList,
+  patternError,
+  patternMatches,
+} from "../src/domain/profile";
 import { formatJson } from "../src/json";
 import { profilePath } from "../src/paths";
 import { composeProfileText } from "../src/profile";
@@ -68,5 +77,49 @@ describe("Profil composé", () => {
     expect(composeProfileText(identity, "## Synthèse")).toMatch(
       /^# Profil — Robin Bonhoure\n\n## Identité\n/,
     );
+  });
+});
+
+describe("sections Markdown du Profil", () => {
+  it("réécrit profile/cv.md à l'identique", () => {
+    const raw = readFileSync(profilePath("cv.md"), "utf8");
+    expect(joinMarkdownSections(splitMarkdownSections(raw))).toBe(raw);
+  });
+
+  it("sépare préambule et sections, sans couper sur ### ni dans un bloc de code", () => {
+    const doc = splitMarkdownSections(
+      "> Intro\n\n## A\n\n### A1\n\n  - x\n\n```md\n## pas un titre\n```\n## B\n",
+    );
+    expect(doc.preamble).toBe("> Intro");
+    expect(doc.sections).toEqual([
+      { title: "A", body: "### A1\n\n  - x\n\n```md\n## pas un titre\n```" },
+      { title: "B", body: "" },
+    ]);
+  });
+
+  it("recompose avec une ligne vide entre les blocs", () => {
+    const text = joinMarkdownSections({ preamble: "", sections: [{ title: " A ", body: "\n\ntexte\n\n" }] });
+    expect(text).toBe("## A\n\ntexte\n");
+  });
+});
+
+describe("testeur de critères", () => {
+  it("plie l'échantillon comme le filtre", () => {
+    const folded = foldSample({
+      title: "Développeur (H/F) React",
+      location: "Toulouse (31)",
+      body: "Next.js",
+    });
+    expect(folded.title).toBe("developpeur h f react");
+    expect(folded.titleAndBody).toBe("developpeur h f react\nnext.js");
+    expect(folded.location).toBe("toulouse 31");
+    expect(patternMatches("\\bdeveloppeu", folded.title)).toBe(true);
+    expect(patternMatches("^31\\b", folded.location)).toBe(false);
+  });
+
+  it("traite un motif invalide comme sans correspondance", () => {
+    expect(patternMatches("(sans fin", "sans fin")).toBe(false);
+    expect(patternError("(sans fin")).toBe("Unterminated group");
+    expect(patternError("\\bok\\b")).toBeNull();
   });
 });
