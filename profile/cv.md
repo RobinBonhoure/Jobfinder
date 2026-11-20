@@ -134,10 +134,10 @@ Next.js + React Three Fiber : modèles glTF compressés (Draco), convertis en co
 | Qualité | Performance front (images, lazy loading, cache, pagination) | production |
 | Qualité | SEO | production (notions) |
 | Qualité | Internationalisation (next-i18next) | production |
-| Tests | Vitest | production (quelques tests de composants), perso |
-| Tests | Jest, Testing Library, Playwright, Cypress | formation, perso |
+| Tests | Vitest | production, perso (quelques tests de composants) |
+| Tests | Jest, Testing Library, Playwright, Cypress | perso, formation |
 | Outillage | Git, GitHub Actions | production |
-| Outillage | Docker | production (Melting.k), perso |
+| Outillage | Docker | production, perso (Melting.k) |
 | Outillage | Vercel | production |
 | Outillage | Render, Neon | perso |
 | Outillage | Biome, ESLint | perso |
@@ -147,9 +147,9 @@ Next.js + React Three Fiber : modèles glTF compressés (Draco), convertis en co
 | Méthode | Maquettes (Figma) | perso |
 | Méthode | Domain-Driven Design | notions |
 | IA pour le dev | Claude Code (usage quotidien, skills Matt Pocock) | perso |
-| IA pour le dev | GitHub Copilot, Cursor | testés |
-| Autres | Python, C++, Shell, Matlab | stage de recherche |
-| Autres | VBA Excel | stage |
+| IA pour le dev | GitHub Copilot, Cursor | notions (testés) |
+| Autres | Python, C++, Shell, Matlab | notions (stage de recherche) |
+| Autres | VBA Excel | notions (stage) |
 
 ## Formation
 

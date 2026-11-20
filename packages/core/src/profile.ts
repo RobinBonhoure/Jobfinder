@@ -3,6 +3,7 @@ import { readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { DomainError } from "./domain/action-result";
 import {
   CriteriaDocument,
+  composeProfileText,
   type FilterCriteria,
   type Identity,
   IdentitySchema,
@@ -13,7 +14,7 @@ import { profilePath } from "./paths";
 
 // Fichiers de profile/ : sources versionnées, relues à chaud et modifiables depuis l'app (ADR-009).
 
-export { FilterCriteria } from "./domain/profile";
+export { composeProfileText, FilterCriteria } from "./domain/profile";
 
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
 
@@ -87,33 +88,6 @@ export function saveProfileSource(text: string, expectedHash: string): string {
   if (text.trim().length < 200)
     throw new DomainError("VALIDATION", "Profil vide ou presque : rien n'est enregistré");
   return writeProfileFile("cv.md", normalizeText(text), expectedHash);
-}
-
-function identitySection(i: Identity): string {
-  return [
-    "## Identité",
-    "",
-    `- ${i.name}, ${i.city}`,
-    `- ${[i.email, i.website, i.github, i.linkedin].join(" · ")}`,
-    `- Langues : ${i.languages.join(", ")}`,
-  ].join("\n");
-}
-
-/**
- * Texte du Profil lu par les LLM : titre, préambule éventuel de cv.md, Identité, puis les sections de cv.md.
- * L'Identité s'insère avant la première section (`## `).
- */
-export function composeProfileText(identity: Identity, source: string): string {
-  const body = source.trim();
-  const at = Math.max(body.search(/^## /m), 0);
-  return [
-    `# Profil — ${identity.name}`,
-    body.slice(0, at).trim(),
-    identitySection(identity),
-    body.slice(at).trim(),
-  ]
-    .filter(Boolean)
-    .join("\n\n");
 }
 
 let composed: { key: string; text: string; hash: string } | undefined;

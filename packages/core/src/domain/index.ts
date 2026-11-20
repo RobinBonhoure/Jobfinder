@@ -10,4 +10,5 @@ export * from "./mail";
 export * from "./markdown-sections";
 export * from "./pipeline";
 export * from "./profile";
+export * from "./profile-structure";
 export * from "./text";

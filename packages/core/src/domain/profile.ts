@@ -179,6 +179,33 @@ export function invalidEntries(criteria: Pick<FilterCriteria, CriteriaMatchField
   return errors;
 }
 
+function identitySection(i: Identity): string {
+  return [
+    "## Identité",
+    "",
+    `- ${i.name}, ${i.city}`,
+    `- ${[i.email, i.website, i.github, i.linkedin].join(" · ")}`,
+    `- Langues : ${i.languages.join(", ")}`,
+  ].join("\n");
+}
+
+/**
+ * Texte du Profil lu par les LLM : titre, préambule éventuel de cv.md, Identité, puis les sections de cv.md.
+ * L'Identité s'insère avant la première section (`## `).
+ */
+export function composeProfileText(identity: Identity, source: string): string {
+  const body = source.trim();
+  const at = Math.max(body.search(/^## /m), 0);
+  return [
+    `# Profil — ${identity.name}`,
+    body.slice(0, at).trim(),
+    identitySection(identity),
+    body.slice(at).trim(),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
 /** Zone de texte « un élément par ligne » → liste, sans lignes vides ni espaces de bord. */
 export const linesToList = (text: string): string[] =>
   text

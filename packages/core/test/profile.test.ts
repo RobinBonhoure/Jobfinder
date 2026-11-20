@@ -4,6 +4,7 @@ import { entryMatches } from "../src/domain/criteria";
 import { joinMarkdownSections, splitMarkdownSections } from "../src/domain/markdown-sections";
 import {
   CriteriaDocument,
+  composeProfileText,
   foldSample,
   IdentitySchema,
   invalidEntries,
@@ -11,7 +12,6 @@ import {
 } from "../src/domain/profile";
 import { formatJson } from "../src/json";
 import { profilePath } from "../src/paths";
-import { composeProfileText } from "../src/profile";
 
 const identity = IdentitySchema.parse({
   name: "Robin Bonhoure",
