@@ -1,14 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { entryMatches } from "../src/domain/criteria";
 import { joinMarkdownSections, splitMarkdownSections } from "../src/domain/markdown-sections";
 import {
   CriteriaDocument,
   foldSample,
   IdentitySchema,
-  invalidPatterns,
+  invalidEntries,
   linesToList,
-  patternError,
-  patternMatches,
 } from "../src/domain/profile";
 import { formatJson } from "../src/json";
 import { profilePath } from "../src/paths";
@@ -39,20 +38,26 @@ describe("formatJson", () => {
 });
 
 describe("critères de filtrage", () => {
-  const base = CriteriaDocument.parse({ roleTitlePatterns: ["\\bdev\\b"], requiredStack: ["\\breact\\b"] });
+  const base = CriteriaDocument.parse({ roleTitlePatterns: ["dev"], requiredStack: ["react, react.js"] });
 
-  it("accepte des motifs valides", () => {
-    expect(invalidPatterns(base)).toEqual([]);
+  it("accepte des éléments valides", () => {
+    expect(invalidEntries(base)).toEqual([]);
   });
 
-  it("signale un motif invalide avec sa liste et sa ligne", () => {
-    const errors = invalidPatterns({ ...base, titleExclusions: ["\\bok\\b", "(sans fin"] });
+  it("signale un élément invalide avec sa liste et sa ligne", () => {
+    const errors = invalidEntries({ ...base, titleExclusions: ["ok", "/(sans fin/"] });
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toMatch(/« Exclusions sur le titre », ligne 2/);
+    expect(errors[0]).toMatch(/« Exclusions sur le titre », ligne 2 : Motif avancé invalide/);
   });
 
-  it("ne valide pas les noms d'entreprise comme des motifs", () => {
-    expect(invalidPatterns({ ...base, companyExclusions: ["Acme (France)"] } as typeof base)).toEqual([]);
+  it("ne valide pas les noms d'entreprise comme des éléments", () => {
+    expect(invalidEntries({ ...base, companyExclusions: ["Acme (France)"] } as typeof base)).toEqual([]);
+  });
+
+  it("n'accepte une Exception que dans les listes d'exclusion", () => {
+    const exception = { match: "php", unless: "react" };
+    expect(CriteriaDocument.safeParse({ ...base, titleExclusions: [exception] }).success).toBe(true);
+    expect(CriteriaDocument.safeParse({ ...base, requiredStack: [exception] }).success).toBe(false);
   });
 
   it("découpe une zone de texte en lignes utiles", () => {
@@ -113,13 +118,11 @@ describe("testeur de critères", () => {
     expect(folded.title).toBe("developpeur h f react");
     expect(folded.titleAndBody).toBe("developpeur h f react\nnext.js");
     expect(folded.location).toBe("toulouse 31");
-    expect(patternMatches("\\bdeveloppeu", folded.title)).toBe(true);
-    expect(patternMatches("^31\\b", folded.location)).toBe(false);
+    expect(entryMatches("développeu*", folded.title)).toBe(true);
+    expect(entryMatches("/^31\\b/", folded.location)).toBe(false);
   });
 
-  it("traite un motif invalide comme sans correspondance", () => {
-    expect(patternMatches("(sans fin", "sans fin")).toBe(false);
-    expect(patternError("(sans fin")).toBe("Unterminated group");
-    expect(patternError("\\bok\\b")).toBeNull();
+  it("traite un élément invalide comme sans correspondance", () => {
+    expect(entryMatches("/(sans fin/", "sans fin")).toBe(false);
   });
 });

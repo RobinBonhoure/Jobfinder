@@ -1,5 +1,6 @@
 // Sous-chemin importable côté client : types, enums, libellés, fonctions pures sans I/O.
 export * from "./action-result";
+export * from "./criteria";
 export * from "./cv";
 export * from "./enums";
 export * from "./facts";

@@ -72,8 +72,23 @@ export async function rescueCluster(clusterId: string): Promise<void> {
   });
 }
 
-/** Réévalue le filtre sur toutes les annonces ouvertes (après modification de profile/criteria.json). */
-export async function refilterOpenJobs(): Promise<{ changed: number }> {
+/** Effet d'un nouveau filtrage sur les annonces ouvertes. */
+export interface RefilterResult {
+  /** Annonces dont le statut a changé (y compris celles qui n'avaient pas encore été filtrées). */
+  changed: number;
+  /** Passaient, désormais écartées. */
+  rejected: number;
+  /** Écartées, désormais gardées. */
+  rescued: number;
+}
+
+/**
+ * Réévalue le filtre sur toutes les annonces ouvertes (après modification de profile/criteria.json).
+ * Seules les annonces dont le résultat change sont réécrites. `refreshAll` (CLI) recalcule aussi tous les
+ * clusters ouverts : cela prend en compte un changement de prompt (PROMPT_VERSION), de modèle ou de Profil, qui
+ * remet en attente les scores absents du cache. Sinon (admin), seuls les clusters touchés sont recalculés.
+ */
+export async function refilterOpenJobs(opts: { refreshAll?: boolean } = {}): Promise<RefilterResult> {
   const db = getDb();
   const criteria = loadCriteria();
   const rows = await db
@@ -89,16 +104,29 @@ export async function refilterOpenJobs(): Promise<{ changed: number }> {
       contractType: jobs.contractType,
       seniority: jobs.seniority,
       filterStatus: jobs.filterStatus,
+      filterReasons: jobs.filterReasons,
+      filterFlags: jobs.filterFlags,
+      ruleScore: jobs.ruleScore,
       forcedPass: jobs.forcedPass,
       sourceId: jobs.sourceId,
     })
     .from(jobs)
     .where(and(sql`${jobs.closedAt} is null`, sql`${jobs.descriptionText} <> ''`));
   let changed = 0;
-  const clusters = new Set<string>();
+  let rejected = 0;
+  let rescued = 0;
+  const all = new Set<string>();
+  const touched = new Set<string>();
   for (const r of rows) {
+    if (r.clusterId) all.add(r.clusterId);
     const advisory = r.forcedPass || r.sourceId === "capture";
     const res = evaluateJob(r, criteria, { advisory });
+    const same =
+      res.status === r.filterStatus &&
+      res.ruleScore === r.ruleScore &&
+      res.reasons.join("\n") === r.filterReasons.join("\n") &&
+      res.flags.join("\n") === r.filterFlags.join("\n");
+    if (same) continue;
     await db
       .update(jobs)
       .set({
@@ -108,11 +136,11 @@ export async function refilterOpenJobs(): Promise<{ changed: number }> {
         ruleScore: res.ruleScore,
       })
       .where(eq(jobs.id, r.id));
+    if (r.clusterId) touched.add(r.clusterId);
     if (res.status !== r.filterStatus) changed++;
-    if (r.clusterId) clusters.add(r.clusterId);
+    if (res.status === "rejected" && r.filterStatus === "passed") rejected++;
+    if (res.status === "passed" && r.filterStatus === "rejected") rescued++;
   }
-  // Tous les clusters ouverts sont recalculés : prend aussi en compte un changement de prompt
-  // (PROMPT_VERSION), de modèle ou de Profil, qui remet en attente les scores absents du cache.
-  for (const id of clusters) await refreshCluster(db, id);
-  return { changed };
+  for (const id of opts.refreshAll ? all : touched) await refreshCluster(db, id);
+  return { changed, rejected, rescued };
 }

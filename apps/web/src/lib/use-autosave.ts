@@ -61,6 +61,7 @@ export function useAutosave<T>({
       setSavedValue(next);
       setStatus({ state: "saved", at: Date.now() });
       const id = toasts.add({
+        timeout: opts.undo ? undefined : 10_000,
         title: opts.undo ? "Modification annulée" : res.data.message,
         description: opts.undo ? undefined : res.data.detail,
         actionProps: opts.undo

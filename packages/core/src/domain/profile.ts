@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CriteriaElement, CriteriaEntry, entryError } from "./criteria";
 import { REMOTE_SCOPES, type RemoteScope } from "./enums";
 import { fold } from "./text";
 
@@ -14,17 +15,20 @@ export const IdentitySchema = z.object({
 });
 export type Identity = z.infer<typeof IdentitySchema>;
 
-/** Critères de filtrage. Motifs = expressions régulières appliquées à du texte « plié » (minuscules, sans accents). */
+/**
+ * Critères de filtrage (ADR-010). Chaque élément est une chaîne de Mots-clés équivalents ou un Motif avancé
+ * (`/regex/`) ; les listes d'exclusion acceptent aussi une exclusion avec Exception.
+ */
 export const FilterCriteria = z.object({
-  roleTitlePatterns: z.array(z.string()).min(1, "Au moins un motif de titre"),
-  requiredStack: z.array(z.string()).min(1, "Au moins une techno requise"),
-  preferredStack: z.array(z.string()).default([]),
-  titleExclusions: z.array(z.string()).default([]),
-  descriptionExclusions: z.array(z.string()).default([]),
-  seniorityTitleExclusions: z.array(z.string()).default([]),
+  roleTitlePatterns: z.array(CriteriaElement).min(1, "Au moins un titre de poste"),
+  requiredStack: z.array(CriteriaElement).min(1, "Au moins une techno requise"),
+  preferredStack: z.array(CriteriaElement).default([]),
+  titleExclusions: z.array(CriteriaEntry).default([]),
+  descriptionExclusions: z.array(CriteriaEntry).default([]),
+  seniorityTitleExclusions: z.array(CriteriaEntry).default([]),
   companyExclusions: z.array(z.string()).default([]),
   /** Localisations « chez Robin » : bonus, et hybride/présentiel signalé au lieu d'être rejeté. */
-  localLocations: z.array(z.string()).default([]),
+  localLocations: z.array(CriteriaElement).default([]),
   rejectRemoteScopes: z.array(z.enum(REMOTE_SCOPES)).default(["other"]),
 });
 export type FilterCriteria = z.infer<typeof FilterCriteria>;
@@ -33,11 +37,8 @@ export type FilterCriteria = z.infer<typeof FilterCriteria>;
 export const CriteriaDocument = FilterCriteria.extend({ $comment: z.string().max(5000).default("") });
 export type CriteriaDocument = z.infer<typeof CriteriaDocument>;
 
-/** Compile un motif comme le fait le filtre. */
-export const compilePattern = (pattern: string) => new RegExp(pattern, "i");
-
-/** Listes de motifs (regex). `companyExclusions` n'en fait pas partie : ce sont des noms d'entreprise. */
-export const CRITERIA_PATTERN_FIELDS = [
+/** Listes d'éléments comparés au texte de l'offre. `companyExclusions` n'en fait pas partie : ce sont des noms. */
+export const CRITERIA_MATCH_FIELDS = [
   "roleTitlePatterns",
   "requiredStack",
   "preferredStack",
@@ -46,9 +47,9 @@ export const CRITERIA_PATTERN_FIELDS = [
   "seniorityTitleExclusions",
   "localLocations",
 ] as const satisfies ReadonlyArray<keyof FilterCriteria>;
-export type CriteriaPatternField = (typeof CRITERIA_PATTERN_FIELDS)[number];
+export type CriteriaMatchField = (typeof CRITERIA_MATCH_FIELDS)[number];
 
-export type CriteriaListField = CriteriaPatternField | "companyExclusions";
+export type CriteriaListField = CriteriaMatchField | "companyExclusions";
 
 /** Ce que le filtre fait d'une correspondance (evaluate.ts) : garder, écarter, ou moduler le pré-score. */
 export type CriteriaEffect = "require" | "exclude" | "bonus" | "malus" | "local";
@@ -59,55 +60,70 @@ export type CriteriaTarget = "title" | "body" | "titleAndBody" | "location";
 /** Ordre d'affichage, explication et application de chaque liste, telle que le filtre l'applique. */
 export const criteriaListInfo: Record<
   CriteriaListField,
-  { label: string; help: string; effect: CriteriaEffect; target: CriteriaTarget | null }
+  {
+    label: string;
+    help: string;
+    effect: CriteriaEffect;
+    target: CriteriaTarget | null;
+    /** La liste accepte des exclusions avec Exception. */
+    exceptions: boolean;
+  }
 > = {
   roleTitlePatterns: {
     label: "Titres de poste",
-    help: "L'offre est écartée si son titre ne correspond à aucun de ces motifs.",
+    help: "L'offre est écartée si son titre ne contient aucun de ces mots.",
     effect: "require",
     target: "title",
+    exceptions: false,
   },
   requiredStack: {
     label: "Stack requise",
-    help: "L'offre est écartée si aucun de ces motifs n'apparaît dans le titre ou la description. Chaque correspondance relève le pré-score.",
+    help: "L'offre est écartée si aucune de ces technos n'apparaît dans le titre ou la description. Chaque techno trouvée relève le pré-score.",
     effect: "require",
     target: "titleAndBody",
+    exceptions: false,
   },
   titleExclusions: {
     label: "Exclusions sur le titre",
-    help: "L'offre est écartée si son titre correspond à l'un de ces motifs.",
+    help: "L'offre est écartée si son titre contient l'un de ces mots, sauf Exception.",
     effect: "exclude",
     target: "title",
+    exceptions: true,
   },
   seniorityTitleExclusions: {
     label: "Séniorité exclue",
-    help: "L'offre est écartée si son titre correspond à l'un de ces motifs (junior, stage…).",
+    help: "L'offre est écartée si son titre contient l'un de ces mots (junior, stage…).",
     effect: "exclude",
     target: "title",
+    exceptions: true,
   },
   companyExclusions: {
     label: "Entreprises exclues",
-    help: "Noms d'entreprise (pas des motifs), comparés sans casse ni forme juridique.",
+    help: "Noms d'entreprise, comparés sans casse ni forme juridique.",
     effect: "exclude",
     target: null,
+    exceptions: false,
   },
   preferredStack: {
     label: "Stack appréciée",
-    help: "Ne rejette rien : chaque correspondance (2 au plus) relève le pré-score.",
+    help: "Ne rejette rien : chaque techno trouvée (2 au plus) relève le pré-score.",
     effect: "bonus",
     target: "titleAndBody",
+    exceptions: false,
   },
   descriptionExclusions: {
     label: "Signaux négatifs dans la description",
-    help: "Ne rejette rien : chaque correspondance (4 au plus) abaisse le pré-score.",
+    help: "Ne rejette rien : chaque signal trouvé (4 au plus) abaisse le pré-score.",
     effect: "malus",
     target: "body",
+    exceptions: true,
   },
   localLocations: {
     label: "Localisations proches",
     help: "Une offre hybride ou sur site localisée ici est gardée et signalée au lieu d'être écartée ; en full remote, petit bonus.",
     effect: "local",
     target: "location",
+    exceptions: false,
   },
 };
 
@@ -117,10 +133,10 @@ export const CRITERIA_LIST_FIELDS = Object.keys(criteriaListInfo) as CriteriaLis
 export const CRITERIA_GROUPS: ReadonlyArray<{ title: string; help: string; effects: CriteriaEffect[] }> = [
   {
     title: "Pour être gardée",
-    help: "Chaque liste doit avoir au moins une correspondance.",
+    help: "Chaque liste doit trouver au moins un de ses mots dans l'offre.",
     effects: ["require"],
   },
-  { title: "Écartée si", help: "Une seule correspondance suffit à écarter l'offre.", effects: ["exclude"] },
+  { title: "Écartée si", help: "Un seul élément trouvé suffit à écarter l'offre.", effects: ["exclude"] },
   {
     title: "Pré-score",
     help: "Ne rejette rien : ordonne les offres avant le score LLM.",
@@ -140,22 +156,7 @@ export interface CriteriaSample {
 export function foldSample(sample: CriteriaSample): Record<CriteriaTarget, string> {
   const title = fold(sample.title);
   const body = fold(sample.body);
-  return {
-    title,
-    body,
-    titleAndBody: `${title}
-${body}`,
-    location: fold(sample.location),
-  };
-}
-
-/** Le motif correspond-il au texte plié ? `false` si le motif est invalide. */
-export function patternMatches(pattern: string, folded: string): boolean {
-  try {
-    return compilePattern(pattern).test(folded);
-  } catch {
-    return false;
-  }
+  return { title, body, titleAndBody: `${title}\n${body}`, location: fold(sample.location) };
 }
 
 export const remoteScopeLabel: Record<RemoteScope, string> = {
@@ -166,26 +167,13 @@ export const remoteScopeLabel: Record<RemoteScope, string> = {
   unknown: "Non précisé",
 };
 
-/** Raison pour laquelle le motif ne compile pas, ou `null`. */
-export function patternError(pattern: string): string | null {
-  try {
-    compilePattern(pattern);
-    return null;
-  } catch (err) {
-    return err instanceof Error
-      ? err.message.replace(/^Invalid regular expression: (?:\/.*\/[a-z]*: )?/, "")
-      : "motif invalide";
-  }
-}
-
-/** Motifs invalides, avec le libellé de la liste et le numéro de ligne (1 = premier motif). */
-export function invalidPatterns(criteria: Pick<FilterCriteria, CriteriaPatternField>): string[] {
+/** Éléments invalides, avec le libellé de la liste et le numéro de ligne (1 = premier élément). */
+export function invalidEntries(criteria: Pick<FilterCriteria, CriteriaMatchField>): string[] {
   const errors: string[] = [];
-  for (const field of CRITERIA_PATTERN_FIELDS) {
-    criteria[field].forEach((pattern, i) => {
-      const reason = patternError(pattern);
-      if (reason !== null)
-        errors.push(`« ${criteriaListInfo[field].label} », ligne ${i + 1} : motif invalide (${reason})`);
+  for (const field of CRITERIA_MATCH_FIELDS) {
+    criteria[field].forEach((entry, i) => {
+      const reason = entryError(entry);
+      if (reason !== null) errors.push(`« ${criteriaListInfo[field].label} », ligne ${i + 1} : ${reason}`);
     });
   }
   return errors;

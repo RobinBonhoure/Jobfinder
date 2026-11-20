@@ -37,11 +37,11 @@ describe("evaluateJob", () => {
       { descriptionText: "Python, Django", title: "Software Engineer" },
       "stack_required:none",
     ],
-    ["junior", { title: "Développeur React Junior" }, "seniority:\\bjunior\\b"],
+    ["junior", { title: "Développeur React Junior" }, "seniority:junior"],
     [
       "manager",
       { title: "Engineering Manager Frontend" },
-      "stack_exclusion:\\bmanager\\b|\\bhead of\\b|\\bdirector\\b|\\bvp\\b|\\bcto\\b",
+      "stack_exclusion:manager, head of, director, vp, cto",
     ],
   ])("rejette : %s", (_, patch, reason) => {
     const r = run(patch);

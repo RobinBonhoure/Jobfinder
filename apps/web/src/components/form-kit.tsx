@@ -1,6 +1,6 @@
 "use client";
 
-import { type ClipboardEvent, type KeyboardEvent, type ReactNode, useRef, useState } from "react";
+import { type ClipboardEvent, type KeyboardEvent, useRef, useState } from "react";
 import { buttonClass, inputClass } from "./ui";
 
 // Briques des formulaires de profile/ (Profil, Identité, Critères) : barre d'enregistrement, champ, liste.
@@ -66,42 +66,9 @@ export function SaveBar({
   );
 }
 
-export function Field({
-  id,
-  label,
-  error,
-  hint,
-  children,
-}: {
-  id: string;
-  label: string;
-  error?: string | null;
-  hint?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-xs font-medium text-ink-2">
-        {label}
-      </label>
-      {children}
-      {error ? (
-        <p id={`${id}-error`} className="text-xs text-bad">
-          {error}
-        </p>
-      ) : (
-        hint && <p className="text-xs text-ink-3">{hint}</p>
-      )}
-    </div>
-  );
-}
-
 /** Classe d'un champ, bordure rouge s'il est invalide. */
 export const fieldClass = (invalid: boolean) =>
   `${inputClass} ${invalid ? "border-bad! focus:ring-bad/25!" : ""}`;
-
-/** Correspondance d'une ligne avec l'échantillon du testeur de critères (`null` : pas de test en cours). */
-export type RowMatch = boolean | null;
 
 /**
  * Liste éditable, un élément par ligne : modifier, supprimer, ajouter (Entrée ; un collage de plusieurs lignes
@@ -114,16 +81,12 @@ export function ListEditor({
   onChange,
   addPlaceholder,
   mono,
-  validate,
-  match,
 }: {
   id: string;
   items: string[];
   onChange: (items: string[]) => void;
   addPlaceholder: string;
   mono?: boolean;
-  validate?: (item: string) => string | null;
-  match?: (item: string) => RowMatch;
 }) {
   const [bulk, setBulk] = useState(false);
   const [draft, setDraft] = useState("");
@@ -202,27 +165,11 @@ export function ListEditor({
     <div className="flex flex-col gap-1">
       <ul className="flex flex-col gap-1">
         {items.map((item, i) => {
-          const error = item.trim() ? (validate?.(item) ?? null) : null;
           const duplicate = (counts.get(item.trim()) ?? 0) > 1;
-          const hit = item.trim() && !error ? (match?.(item) ?? null) : null;
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: lignes contrôlées, l'index est la seule identité.
             <li key={i} className="group">
-              <div
-                className={`flex items-start gap-1 rounded-md border pr-1 transition-colors ${
-                  error
-                    ? "border-bad bg-bad-bg/40"
-                    : hit
-                      ? "border-good/50 bg-good-bg"
-                      : "border-line-strong bg-surface focus-within:border-accent"
-                }`}
-              >
-                <span
-                  aria-hidden
-                  className={`w-5 shrink-0 pt-1 text-center text-xs ${hit ? "text-good" : "text-transparent"}`}
-                >
-                  ✓
-                </span>
+              <div className="flex items-start gap-1 rounded-md border border-line-strong bg-surface pr-1 pl-2.5 transition-colors focus-within:border-accent">
                 <textarea
                   ref={(el) => {
                     rows.current[i] = el;
@@ -230,7 +177,6 @@ export function ListEditor({
                   rows={1}
                   spellCheck={false}
                   aria-label={`Élément ${i + 1}`}
-                  aria-invalid={Boolean(error)}
                   className={`${autoGrowClass} min-w-0 flex-1 bg-transparent py-1 text-sm text-ink break-all outline-none ${font}`}
                   value={item}
                   onChange={(e) => update(i, e.target.value.replace(/\n/g, ""))}
@@ -246,11 +192,7 @@ export function ListEditor({
                   ×
                 </button>
               </div>
-              {(error || duplicate) && (
-                <p className={`mt-0.5 pl-6 text-xs ${error ? "text-bad" : "text-warn"}`}>
-                  {error ? `Motif invalide : ${error}` : "Doublon"}
-                </p>
-              )}
+              {duplicate && <p className="mt-0.5 pl-2.5 text-xs text-warn">Doublon</p>}
             </li>
           );
         })}

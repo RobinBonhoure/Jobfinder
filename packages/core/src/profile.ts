@@ -6,7 +6,7 @@ import {
   type FilterCriteria,
   type Identity,
   IdentitySchema,
-  invalidPatterns,
+  invalidEntries,
 } from "./domain/profile";
 import { formatJson } from "./json";
 import { profilePath } from "./paths";
@@ -150,24 +150,22 @@ export function loadCriteria(): FilterCriteria {
   return loadCriteriaDocument().value;
 }
 
-/** Valide (schéma et regex) puis écrit profile/criteria.json. Les lignes vides sont ignorées. */
+/** Valide (schéma, puis chaque élément compilé) et écrit profile/criteria.json, dans l'ordre des clés du fichier. */
 export function saveCriteria(input: CriteriaDocument, expectedHash: string): string {
-  const clean = (list: string[]) => list.map((s) => s.trim()).filter(Boolean);
   const { $comment, ...criteria } = CriteriaDocument.parse(input);
   const doc = {
     $comment: $comment.trim(),
-    roleTitlePatterns: clean(criteria.roleTitlePatterns),
-    requiredStack: clean(criteria.requiredStack),
-    preferredStack: clean(criteria.preferredStack),
-    titleExclusions: clean(criteria.titleExclusions),
-    descriptionExclusions: clean(criteria.descriptionExclusions),
-    seniorityTitleExclusions: clean(criteria.seniorityTitleExclusions),
-    localLocations: clean(criteria.localLocations),
-    companyExclusions: clean(criteria.companyExclusions),
+    roleTitlePatterns: criteria.roleTitlePatterns,
+    requiredStack: criteria.requiredStack,
+    preferredStack: criteria.preferredStack,
+    titleExclusions: criteria.titleExclusions,
+    descriptionExclusions: criteria.descriptionExclusions,
+    seniorityTitleExclusions: criteria.seniorityTitleExclusions,
+    localLocations: criteria.localLocations,
+    companyExclusions: criteria.companyExclusions.map((s) => s.trim()).filter(Boolean),
     rejectRemoteScopes: criteria.rejectRemoteScopes,
   };
-  const checked = CriteriaDocument.parse(doc);
-  const errors = invalidPatterns(checked);
+  const errors = invalidEntries(doc);
   if (errors.length > 0) throw new DomainError("VALIDATION", errors.join(" ; "));
   return writeProfileFile("criteria.json", formatJson(doc), expectedHash);
 }

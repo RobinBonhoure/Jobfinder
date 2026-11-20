@@ -40,9 +40,18 @@ export async function saveProfileAction(text: string, hash: string): Promise<Sav
 export async function saveCriteriaAction(criteria: CriteriaDocument, hash: string): Promise<Saved> {
   return runAction(async () => {
     const newHash = saveCriteria(CriteriaDocument.parse(criteria), FileHash.parse(hash));
-    const { changed } = await refilterOpenJobs();
-    return { hash: newHash, message: `Critères enregistrés : ${changed} offre(s) ont changé de statut.` };
+    const { rejected, rescued } = await refilterOpenJobs({ refreshAll: false });
+    return { hash: newHash, message: "Critères enregistrés", detail: impactText(rejected, rescued) };
   });
+}
+
+/** « 3 offres écartées, 1 repêchée » : effet du nouveau filtrage sur les offres ouvertes. */
+function impactText(rejected: number, rescued: number): string {
+  const parts = [
+    rejected > 0 && `${rejected} offre${rejected > 1 ? "s" : ""} écartée${rejected > 1 ? "s" : ""}`,
+    rescued > 0 && `${rescued} offre${rescued > 1 ? "s" : ""} repêchée${rescued > 1 ? "s" : ""}`,
+  ].filter(Boolean);
+  return parts.length > 0 ? `${parts.join(", ")}.` : "Aucune offre ouverte ne change de statut.";
 }
 
 export async function generateGeneralCvAction(language: string): Promise<ActionResult<{ message: string }>> {

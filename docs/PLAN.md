@@ -100,7 +100,7 @@ jobhunt/
 │  └─ core/         Domaine : types, schémas zod, adaptateurs, normalisation, dédup, filtre, scoring, schéma DB
 ├─ profile/
 │  ├─ cv.md         CV en Markdown, injecté dans les prompts
-│  ├─ criteria.json Critères du filtre (regex), validés par zod et relus à chaud
+│  ├─ criteria.json Critères du filtre (Mots-clés, ADR-010), validés par zod et relus à chaud
 │  └─ boards.json   Registre de départ (boards ATS + flux), importé par `seed-sources`
 ├─ pnpm-workspace.yaml
 ├─ biome.json
@@ -558,7 +558,7 @@ Détails et alternatives : [ADR-004](ADR/004-llm-scoring.md).
 
 ### 7.1 Étage 1 — filtre déterministe (`core/filter`)
 
-Configuration dans `profile/criteria.json`, validée par le schéma zod `FilterCriteria` et relue à chaud (motifs = regex sur texte plié). Après modification : bouton « Réappliquer le filtre » (`/rejected`) ou `pnpm --filter @jobhunt/worker refilter`. Chaque règle renvoie `pass`, `reject(code)` ou `flag(code)`. On **ne rejette que l'explicite**.
+Configuration dans `profile/criteria.json`, validée par le schéma zod `FilterCriteria` et relue à chaud. Chaque élément est une chaîne de Mots-clés équivalents (`"vue, vue.js, nuxt*"`), un Motif avancé (`"/^31\b/"`) ou, dans une liste d'exclusion, une exclusion avec Exception (`{ "match", "unless" }`), compilés par `core/domain/criteria.ts` et comparés au texte plié (ADR-010). Modifié depuis l'admin, le filtre est réappliqué aussitôt (seules les annonces dont le résultat change sont réécrites) ; sinon : bouton « Réappliquer le filtre » (`/rejected`) ou `pnpm --filter @jobhunt/worker refilter`. Chaque règle renvoie `pass`, `reject(code)` ou `flag(code)`. On **ne rejette que l'explicite**.
 
 | Règle | Rejet si | Sinon |
 |---|---|---|
@@ -709,7 +709,7 @@ Section « CV ciblé » sur la fiche d'une offre. Même appel que la lettre (`OU
 - **Identité** (`/admin/identity`) : chaque champ s'enregistre quand on le quitte, s'il est valide ; un toast propose « Annuler ».
 - **Profil** (`/admin/profile`) : éditeur de `profile/cv.md`. Publier change l'empreinte du Profil : les offres ouvertes repartent au scoring à la fenêtre suivante (le bouton en donne le nombre).
 - **CV généraux** (`/admin/cvs`) : génération et régénération par langue.
-- **Critères** (`/admin/criteria`) : listes éditables, validation avant écriture, puis `refilterOpenJobs`.
+- **Critères** (`/admin/criteria`) : éléments en pastilles, modifiés au clic, enregistrés dès qu'ils sont validés puis réappliqués (`refilterOpenJobs`) ; un toast donne l'effet (« 3 offres écartées, 1 repêchée ») avec « Annuler ». À côté de chaque élément, le nombre d'offres des 30 derniers jours où il est trouvé (`criteriaHits`). Un testeur montre ce que les Critères font d'un exemple d'offre.
 - Écriture des fichiers par `core/src/profile.ts` : refus si le fichier a changé depuis son chargement (empreinte), écriture atomique, JSON formaté comme Biome. L'app ne lance jamais git.
 
 ---

@@ -82,7 +82,7 @@ export async function seedSourcesAction() {
 
 export async function refilterAction() {
   return runAction(async () => {
-    const { changed } = await refilterOpenJobs();
+    const { changed } = await refilterOpenJobs({ refreshAll: true });
     return { message: `${changed} offre(s) ont changé de statut` };
   });
 }
