@@ -12,8 +12,8 @@
 
 ## Synthèse
 
-- Près de 5 ans d'expérience front-end : 2 ans en agence de communication, puis près de 3 ans en React / Next.js sur un produit en production (startup, ~1 M d'inscrits).
-- Seul développeur front, a mené pendant 1 an la construction d'un second produit, **Super Sitters** (petsitting, 20 000 petsitters, 10 000 réservations) : réflexion produit, messagerie temps réel, paiement Stripe Connect, réservation avec panier, recherche, calendrier sur mesure.
+- 5 ans d'expérience front-end : 2 ans en agence de communication, puis près de 3 ans en React / Next.js sur un produit en production (startup, ~1 M d'inscrits).
+- Seul développeur front pendant 1 an sur la construction d'un second produit, **Super Sitters**, avec le produit, le CTO et le développeur back (petsitting, 20 000 petsitters, 10 000 réservations) : réflexion produit, messagerie temps réel, paiement Stripe Connect, réservation avec panier, recherche, calendrier sur mesure.
 - IA en production : modération automatique des descriptions et des photos publiées à l'inscription (API OpenAI), branchée dans le back Next.js.
 - **Développement agentique** avec Claude Code dans un cadre rodé (skills de Matt Pocock) : cadrage du besoin avant le code, TDD red-green-refactor, revue systématique de chaque diff, context engineering (CLAUDE.md, glossaire, ADR). Appliqué en production chez Emprunte mon toutou depuis 2026.
 - Habitué à travailler avec le back, le design, le produit et le CTO dans une petite équipe en remote.
@@ -193,7 +193,8 @@ Créatif, pédagogue (cours de danse donnés par le passé, formation d'opérate
 - Expérience Emprunte mon toutou : un seul bloc « janv. 2024 – aujourd'hui » (près de 3 ans), sans préciser le type de contrat sur le CV. Ne jamais écrire « CDI » pour toute la période, ni « 3 ans de CDI ». Dans une lettre, si la disponibilité immédiate est évoquée, l'expliquer par la mission freelance en cours chez Emprunte mon toutou, présentée comme une marque de confiance de l'entreprise.
 - Expérience Melting.k : pas de mention « alternance » dans l'intitulé ni dans la synthèse, mais jamais présentée comme un CDI. Le titre RNCP obtenu en alternance reste dans la Formation.
 - Intitulé par défaut : « Développeur front-end React / Next.js ». « Développeur fullstack TypeScript » seulement si l'offre est fullstack, en s'appuyant sur les projets perso et la modération IA.
-- Ne jamais présenter le candidat comme junior : niveau **confirmé** (près de 5 ans d'expérience front-end).
+- Ne jamais présenter le candidat comme junior : niveau **confirmé** (5 ans d'expérience front-end).
+- Super Sitters : toujours « seul développeur front », dans une équipe avec le produit, le CTO et le développeur back. Ne jamais écrire « mené seul la construction » ni laisser entendre que le produit a été construit seul.
 - Si l'offre touche à l'IA, au LLM ou à la modération, placer la modération IA en production en tête de la synthèse.
 - Tests : citer Vitest dans la stack sans formule minimisante (« quelques tests ») ; pour démontrer une pratique des tests, s'appuyer sur le TDD chez Emprunte mon toutou (depuis 2026) et sur JobHunt (fixtures réelles, tests d'intégration).
 - IA pour le dev : la présenter comme un cadre maîtrisé où le développeur garde la main (cadrage, tests, revue de chaque diff), jamais comme « l'IA code à ma place ». Toujours préciser « depuis 2026 » pour l'usage en production. Développer davantage si l'offre parle d'IA, d'outillage ou de productivité ; sinon, une ligne suffit.
