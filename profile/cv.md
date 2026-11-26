@@ -15,6 +15,7 @@
 - Près de 5 ans d'expérience front-end : 2 ans en agence de communication, puis près de 3 ans en React / Next.js sur un produit en production (startup, ~1 M d'inscrits).
 - Seul développeur front, a mené pendant 1 an la construction d'un second produit, **Super Sitters** (petsitting, 20 000 petsitters, 10 000 réservations) : réflexion produit, messagerie temps réel, paiement Stripe Connect, réservation avec panier, recherche, calendrier sur mesure.
 - IA en production : modération automatique des descriptions et des photos publiées à l'inscription (API OpenAI), branchée dans le back Next.js.
+- **Développement agentique** avec Claude Code dans un cadre rodé (skills de Matt Pocock) : cadrage du besoin avant le code, TDD red-green-refactor, revue systématique de chaque diff, context engineering (CLAUDE.md, glossaire, ADR). Appliqué en production chez Emprunte mon toutou depuis 2026.
 - Habitué à travailler avec le back, le design, le produit et le CTO dans une petite équipe en remote.
 - Côté serveur : routes API Next.js en production ; NestJS, Prisma, Drizzle et PostgreSQL sur des projets personnels fullstack.
 - Fibre créative : WebGL / Three.js en production, shaders, animations soignées.
@@ -44,9 +45,14 @@ Réalisations :
 - Choix de modèles de données discutés et arbitrés avec le développeur back.
 - Rendu côté serveur selon les pages : SSR (getServerSideProps), SSG (getStaticProps) et ISR (revalidate).
 - Accessibilité, optimisation des images et bonnes pratiques de performance front, SEO, internationalisation (next-i18next), responsive.
+- **Développement agentique avec Claude Code** (depuis 2026, mission freelance), dans un cadre rodé basé sur les skills de Matt Pocock :
+  - cadrage du besoin avec l'agent et découpage en tâches avant d'écrire du code ;
+  - TDD red-green-refactor : test qui échoue d'abord, puis implémentation ;
+  - revue systématique de chaque diff généré avant la pull request ;
+  - context engineering : CLAUDE.md, glossaire du domaine et ADR qui cadrent l'agent sur le projet.
 - Tests de composants avec Vitest ; CI/CD GitHub Actions ; hébergement Vercel.
 
-Stack : Next.js (Pages Router), React, TypeScript, TanStack Query, Zustand, Context React, Tailwind CSS, MUI, next-i18next, Stripe Connect / Stripe Elements, Mercure, API REST Symfony (consommée côté front, authentification par bearer token ; le back Symfony n'est pas touché), API OpenAI, Vitest, GitHub Actions, Vercel, Jira.
+Stack : Next.js (Pages Router), React, TypeScript, TanStack Query, Zustand, Context React, Tailwind CSS, MUI, next-i18next, Stripe Connect / Stripe Elements, Mercure, API REST Symfony (consommée côté front, authentification par bearer token ; le back Symfony n'est pas touché), API OpenAI, Vitest, GitHub Actions, Vercel, Jira, Claude Code.
 
 ### Melting.k — Développeur front-end · août 2021 – août 2023
 Agence de communication d'une vingtaine de personnes à Toulouse, organisée autour de chefs de projet.
@@ -137,7 +143,7 @@ Next.js + React Three Fiber : modèles glTF compressés (Draco), convertis en co
 | Qualité | Performance front (images, lazy loading, cache, pagination) | production |
 | Qualité | SEO | production (notions) |
 | Qualité | Internationalisation (next-i18next) | production |
-| Tests | Vitest | production, perso (quelques tests de composants) |
+| Tests | Vitest | production, perso (tests de composants ; TDD avec Claude Code depuis 2026) |
 | Tests | Jest, Testing Library, Playwright, Cypress | perso, formation |
 | Outillage | Git, GitHub Actions | production |
 | Outillage | Docker | production, perso (Melting.k) |
@@ -149,7 +155,9 @@ Next.js + React Three Fiber : modèles glTF compressés (Draco), convertis en co
 | Méthode | Travail avec designers, produit et back | production |
 | Méthode | Maquettes (Figma) | perso |
 | Méthode | Domain-Driven Design | notions |
-| IA pour le dev | Claude Code (usage quotidien, skills Matt Pocock) | perso |
+| IA pour le dev | Claude Code (usage quotidien, skills Matt Pocock) | production, perso (en production depuis 2026) |
+| IA pour le dev | Développement agentique : cadrage, TDD, revue systématique du code généré | production, perso (depuis 2026) |
+| IA pour le dev | Context engineering (CLAUDE.md, glossaire, ADR) | production, perso (depuis 2026) |
 | IA pour le dev | GitHub Copilot, Cursor | notions (testés) |
 | Autres | Python, C++, Shell, Matlab | notions (stage de recherche) |
 | Autres | VBA Excel | notions (stage) |
@@ -158,7 +166,7 @@ Next.js + React Three Fiber : modèles glTF compressés (Draco), convertis en co
 
 - **2026** : formation back-end Node.js (Udemy et vidéos YouTube, non certifiante) : Node.js, Express, NestJS, TypeScript. Projet pratique : NestApp.
 - **2022** : Three.js Journey (WebGL, Three.js, shaders).
-- **2021 – 2023** : titre RNCP niveau 6 (bac+3) « Développeur d'application front-end React », OpenClassrooms, en alternance chez Melting.k. 14 projets.
+- **2023** : titre RNCP niveau 6 (bac+3) « Développeur d'application front-end React », OpenClassrooms, en alternance chez Melting.k. 14 projets.
 - **2020** : Master 1 Mécanique Énergétique, Université Paul Sabatier, Toulouse.
 - **2019** : Licence Mécanique Énergétique, Université Paul Sabatier, Toulouse.
 - **2017** : DUT Génie Mécanique et Productique, IUT Paul Sabatier, Toulouse (conception 3D sous CATIA).
@@ -187,7 +195,8 @@ Créatif, pédagogue (cours de danse donnés par le passé, formation d'opérate
 - Intitulé par défaut : « Développeur front-end React / Next.js ». « Développeur fullstack TypeScript » seulement si l'offre est fullstack, en s'appuyant sur les projets perso et la modération IA.
 - Ne jamais présenter le candidat comme junior : niveau **confirmé** (près de 5 ans d'expérience front-end).
 - Si l'offre touche à l'IA, au LLM ou à la modération, placer la modération IA en production en tête de la synthèse.
-- Tests : citer Vitest dans la stack sans formule minimisante (« quelques tests ») ; pour démontrer une pratique des tests, s'appuyer sur JobHunt (fixtures réelles, tests d'intégration).
+- Tests : citer Vitest dans la stack sans formule minimisante (« quelques tests ») ; pour démontrer une pratique des tests, s'appuyer sur le TDD chez Emprunte mon toutou (depuis 2026) et sur JobHunt (fixtures réelles, tests d'intégration).
+- IA pour le dev : la présenter comme un cadre maîtrisé où le développeur garde la main (cadrage, tests, revue de chaque diff), jamais comme « l'IA code à ma place ». Toujours préciser « depuis 2026 » pour l'usage en production. Développer davantage si l'offre parle d'IA, d'outillage ou de productivité ; sinon, une ligne suffit.
 - **Jamais de WordPress.** PHP n'est jamais un argument.
 - Vue, Nuxt, Angular, Svelte, React Native : seulement « ouvert à », jamais comme compétence.
 - Ne jamais mentionner le salaire, ni la période de recherche d'emploi de 2023 – 2024.
