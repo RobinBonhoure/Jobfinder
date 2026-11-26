@@ -102,9 +102,6 @@ Projet pratique de la formation back-end Node.js. Monorepo Next.js + NestJS.
 ### Portfolio · https://robinbonhoure.com
 Next.js + React Three Fiber, bilingue FR / EN.
 
-### Catalogue 3D · 2023 · https://3d-catalogue.vercel.app
-Next.js + React Three Fiber : modèles glTF compressés (Draco), convertis en composants avec gltfjsx, scripts Node pour extraire les matériaux.
-
 ### Projets OpenClassrooms · 2021 – 2023
 14 projets du parcours « Développeur d'application front-end React » (dont applications React, Redux, tests, intégration d'API).
 
@@ -200,6 +197,7 @@ Créatif, pédagogue (cours de danse donnés par le passé, formation d'opérate
 - IA pour le dev : la présenter comme un cadre maîtrisé où le développeur garde la main (cadrage, tests, revue de chaque diff), jamais comme « l'IA code à ma place ». Toujours préciser « depuis 2026 » pour l'usage en production. Développer davantage si l'offre parle d'IA, d'outillage ou de productivité ; sinon, une ligne suffit.
 - **Jamais de WordPress.** PHP n'est jamais un argument.
 - Vue, Nuxt, Angular, Svelte, React Native : seulement « ouvert à », jamais comme compétence.
+- Projets à mettre en avant, dans cet ordre de priorité : JobHunt, Trello-like (NestApp), Simulateur de portefeuille, Portfolio.
 - Ne jamais mentionner le salaire, ni la période de recherche d'emploi de 2023 – 2024.
 - Pas de photo sur les CV.
 - Langue : celle de l'offre (français par défaut, anglais si l'annonce est en anglais).
