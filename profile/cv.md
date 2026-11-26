@@ -166,17 +166,17 @@ Next.js + React Three Fiber : modèles glTF compressés (Draco), convertis en co
 
 ## Parcours et reconversion
 
-Formation de mécanicien, avec un vrai goût pour la programmation de modèles numériques (fluides, structures, puis membranes au LAAS-CNRS). Pendant le Master 1, Robin crée le site e-commerce de vente de cours de danse en ligne de l'école de bachata qu'il anime avec sa compagne : premier contact avec le web, et l'envie d'en faire son métier. De 2019 à 2021, il se forme seul à JavaScript, HTML, CSS et React, puis entre en alternance chez Melting.k avec OpenClassrooms. Depuis 2024, il travaille sur un produit grand public en production.
+Formation de mécanicien, avec un vrai goût pour la programmation de modèles numériques (fluides, structures, puis membranes au LAAS-CNRS). Pendant le Master 1, Robin crée le site e-commerce de vente de cours de danse en ligne de l'école de bachata qu'il animait alors avec sa compagne : premier contact avec le web, et l'envie d'en faire son métier. De 2019 à 2021, il se forme seul à JavaScript, HTML, CSS et React, puis entre en alternance chez Melting.k avec OpenClassrooms. Depuis 2024, il travaille sur un produit grand public en production.
 
 ## Centres d'intérêt
 
-- Danse : professeur de bachata.
-- Creative coding et 3D temps réel.
+- Échecs : classement Elo autour de 1400.
+- Jardinage et culture de plantes.
 - Outils de développement assistés par IA.
 
 ## Qualités
 
-Créatif, pédagogue (cours de danse, formation d'opérateurs, mentorat), curieux, ouvert d'esprit.
+Créatif, pédagogue (cours de danse donnés par le passé, formation d'opérateurs, mentorat), curieux, ouvert d'esprit.
 
 ## Consignes pour les générateurs
 
