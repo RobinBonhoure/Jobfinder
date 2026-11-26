@@ -99,12 +99,8 @@ export function CvSheet({ cv, identity }: { cv: CvContent; identity: Identity })
                   }
                   side={p.period}
                 />
-                <p>
-                  {p.description}
-                  {p.stack.length > 0 && (
-                    <span className="text-[8.2pt] text-[#5b6576]"> — {p.stack.join(" · ")}</span>
-                  )}
-                </p>
+                <p>{p.description}</p>
+                <Stack items={p.stack} />
               </div>
             ))}
           </div>
