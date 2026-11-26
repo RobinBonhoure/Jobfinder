@@ -12,10 +12,11 @@
 
 ## Synthèse
 
-- Près de 5 ans d'expérience front-end : 2 ans d'alternance en agence, puis près de 3 ans en React / Next.js sur un produit en production (startup, ~1 M d'inscrits).
-- A mené pendant 1 an la construction d'un second produit, **Super Sitters** (petsitting, 20 000 petsitters, 10 000 réservations) : réflexion produit, messagerie temps réel, paiement Stripe Connect, réservation avec panier, recherche, calendrier sur mesure.
+- Près de 5 ans d'expérience front-end : 2 ans en agence de communication, puis près de 3 ans en React / Next.js sur un produit en production (startup, ~1 M d'inscrits).
+- Seul développeur front, a mené pendant 1 an la construction d'un second produit, **Super Sitters** (petsitting, 20 000 petsitters, 10 000 réservations) : réflexion produit, messagerie temps réel, paiement Stripe Connect, réservation avec panier, recherche, calendrier sur mesure.
+- IA en production : modération automatique des descriptions et des photos publiées à l'inscription (API OpenAI), branchée dans le back Next.js.
 - Habitué à travailler avec le back, le design, le produit et le CTO dans une petite équipe en remote.
-- Côté serveur : modération IA en production dans le back Next.js ; NestJS, Prisma, Drizzle et PostgreSQL sur des projets personnels fullstack.
+- Côté serveur : routes API Next.js en production ; NestJS, Prisma, Drizzle et PostgreSQL sur des projets personnels fullstack.
 - Fibre créative : WebGL / Three.js en production, shaders, animations soignées.
 - Profil scientifique reconverti (DUT, Licence et Master 1 en mécanique) : goût de la modélisation, rigueur.
 
@@ -31,7 +32,7 @@ Deux produits :
 
 Réalisations :
 - Maintenance et évolution de l'application communautaire Emprunte mon toutou : nouvelles fonctionnalités, correctifs en production.
-- **Chantier d'un an pour Super Sitters**, deuxième produit construit sur la même base :
+- **Chantier d'un an pour Super Sitters**, en tant que **seul développeur front**, deuxième produit construit sur la même base :
   - participation à la réflexion produit ;
   - refonte du front pour accueillir cette nouvelle variante de l'application ;
   - **messagerie temps réel** avec Mercure ;
@@ -41,12 +42,13 @@ Réalisations :
 - **Modération automatique par IA** des descriptions et des photos publiées à l'inscription, branchée dans le back Next.js (API OpenAI, modèle GPT-5.6 Luna).
 - **Optimisation des performances** de la messagerie et de la recherche : cache TanStack Query, debounce, temps réel Mercure, lazy loading, pagination.
 - Choix de modèles de données discutés et arbitrés avec le développeur back.
+- Rendu côté serveur selon les pages : SSR (getServerSideProps), SSG (getStaticProps) et ISR (revalidate).
 - Accessibilité, optimisation des images et bonnes pratiques de performance front, SEO, internationalisation (next-i18next), responsive.
-- Quelques tests de composants avec Vitest ; CI/CD GitHub Actions ; hébergement Vercel.
+- Tests de composants avec Vitest ; CI/CD GitHub Actions ; hébergement Vercel.
 
 Stack : Next.js (Pages Router), React, TypeScript, TanStack Query, Zustand, Context React, Tailwind CSS, MUI, next-i18next, Stripe Connect / Stripe Elements, Mercure, API REST Symfony (consommée côté front, authentification par bearer token ; le back Symfony n'est pas touché), API OpenAI, Vitest, GitHub Actions, Vercel, Jira.
 
-### Melting.k — Développeur front-end (alternance) · août 2021 – août 2023
+### Melting.k — Développeur front-end · août 2021 – août 2023
 Agence de communication d'une vingtaine de personnes à Toulouse, organisée autour de chefs de projet.
 
 - **Plus de 15 sites clients livrés**, en responsive, sur un socle maison PHP + JavaScript (JavaScript en grande majorité), HTML, CSS/Sass.
@@ -71,7 +73,7 @@ Outils VBA Excel de gestion de flux, automatisation de processus internes, forma
 ## Projets personnels
 
 ### JobHunt · 2026 · https://github.com/RobinBonhoure/Jobfinder
-Outil personnel de recherche d'emploi, conçu et architecturé de bout en bout (développé avec Claude Code).
+Outil personnel de recherche d'emploi, conçu et architecturé de bout en bout, en workflow agentique avec Claude Code : décisions consignées en ADR, revue et tests du code généré.
 - Monorepo pnpm : application Next.js 16 (App Router, Server Components, server actions), worker Node planifié, extension Chrome MV3, logique métier dans un paquet TypeScript partagé.
 - Collecte d'offres sur une dizaine d'API d'ATS (Greenhouse, Lever, Ashby, SmartRecruiters, Recruitee, Teamtailor…) et France Travail : client HTTP avec retry, throttle par hôte.
 - PostgreSQL 18 (Docker) + Drizzle ; déduplication des offres par clés normalisées et similarité trigramme (pg_trgm).
@@ -106,6 +108,7 @@ Next.js + React Three Fiber : modèles glTF compressés (Draco), convertis en co
 |---|---|---|
 | Front | React | production |
 | Front | Next.js Pages Router | production |
+| Front | SSR, SSG, ISR | production |
 | Front | Next.js App Router, Server Components, server actions | perso |
 | Front | TypeScript, JavaScript | production |
 | Front | HTML, CSS, Sass, responsive | production |
@@ -178,9 +181,13 @@ Créatif, pédagogue (cours de danse, formation d'opérateurs, mentorat), curieu
 ## Consignes pour les générateurs
 
 - **Ne rien inventer.** Respecter le niveau de preuve : une compétence « perso », « formation » ou « notions » n'est jamais présentée comme une expérience en entreprise.
-- Expérience Emprunte mon toutou : présenter un seul bloc « janv. 2024 – aujourd'hui », avec CDI puis freelance comme ci-dessus. Ne jamais écrire « 3 ans de CDI ».
+- Reprendre le vocabulaire de l'offre quand il désigne exactement ce qui est écrit ici (« React Query » pour TanStack Query, « SSR » pour getServerSideProps, « temps réel » pour Mercure). Jamais pour une compétence absente ou d'un niveau de preuve inférieur.
+- Expérience Emprunte mon toutou : un seul bloc « janv. 2024 – aujourd'hui » (près de 3 ans), sans préciser le type de contrat sur le CV. Ne jamais écrire « CDI » pour toute la période, ni « 3 ans de CDI ». Dans une lettre, si la disponibilité immédiate est évoquée, l'expliquer par la mission freelance en cours chez Emprunte mon toutou, présentée comme une marque de confiance de l'entreprise.
+- Expérience Melting.k : pas de mention « alternance » dans l'intitulé ni dans la synthèse, mais jamais présentée comme un CDI. Le titre RNCP obtenu en alternance reste dans la Formation.
 - Intitulé par défaut : « Développeur front-end React / Next.js ». « Développeur fullstack TypeScript » seulement si l'offre est fullstack, en s'appuyant sur les projets perso et la modération IA.
-- Ne jamais présenter le candidat comme junior.
+- Ne jamais présenter le candidat comme junior : niveau **confirmé** (près de 5 ans d'expérience front-end).
+- Si l'offre touche à l'IA, au LLM ou à la modération, placer la modération IA en production en tête de la synthèse.
+- Tests : citer Vitest dans la stack sans formule minimisante (« quelques tests ») ; pour démontrer une pratique des tests, s'appuyer sur JobHunt (fixtures réelles, tests d'intégration).
 - **Jamais de WordPress.** PHP n'est jamais un argument.
 - Vue, Nuxt, Angular, Svelte, React Native : seulement « ouvert à », jamais comme compétence.
 - Ne jamais mentionner le salaire, ni la période de recherche d'emploi de 2023 – 2024.
