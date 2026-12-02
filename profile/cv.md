@@ -8,14 +8,15 @@
 - Développeur **front-end React / Next.js** (cœur de l'expérience) ou **fullstack TypeScript** (Next.js + Node/NestJS) selon l'offre.
 - Disponible **immédiatement**, sans préavis.
 - Salaire : **40 k€ brut annuel minimum, 45 k€ visés**, négociable au-delà.
-- Ouvert à d'autres frameworks front JS (Vue, Nuxt, Angular, Svelte) et à React Native, **sans expérience pratique à ce jour**.
+- Ouvert à d'autres frameworks front JS (Vue, Nuxt, Angular, Svelte), **sans expérience pratique à ce jour**.
 
 ## Synthèse
 
-- 5 ans d'expérience front-end : 2 ans en agence de communication, puis près de 3 ans en React / Next.js sur un produit en production (startup, ~1 M d'inscrits).
-- Seul développeur front pendant 1 an sur la construction d'un second produit, **Super Sitters**, avec le produit, le CTO et le développeur back (petsitting, 20 000 petsitters, 10 000 réservations) : réflexion produit, messagerie temps réel, paiement Stripe Connect, réservation avec panier, recherche, calendrier sur mesure.
+- Développeur front-end **senior** : 5 ans d'expérience front-end, 2 ans en agence de communication, puis près de 3 ans en React / Next.js sur des produits en production (startup, ~1 M d'inscrits).
+- Seul développeur front sur la construction d'un second produit, **Super Sitters**, marketplace de petsitting (30 000+ inscrits, 10 000 réservations), avec le produit, le CTO et le développeur back : réflexion produit, messagerie temps réel, paiement Stripe Connect, réservation avec panier, recherche, calendrier sur mesure.
+- Applications mobiles iOS et Android des deux produits : adaptation des applications web pour qu'elles fonctionnent avec Expo et React Native.
 - IA en production : modération automatique des descriptions et des photos publiées à l'inscription (API OpenAI), branchée dans le back Next.js.
-- **Développement agentique** avec Claude Code dans un cadre rodé (skills de Matt Pocock) : cadrage du besoin avant le code, TDD red-green-refactor, revue systématique de chaque diff, context engineering (CLAUDE.md, glossaire, ADR). Appliqué en production chez Emprunte mon toutou depuis 2026.
+- **Développement agentique** avec Claude Code dans un cadre rodé (skills de Matt Pocock) : cadrage du besoin avant le code, TDD red-green-refactor, relecture systématique de chaque modification de code générée, context engineering (CLAUDE.md, glossaire, ADR). Appliqué en production chez Emprunte mon toutou depuis 2026.
 - Habitué à travailler avec le back, le design, le produit et le CTO dans une petite équipe en remote.
 - Côté serveur : routes API Next.js en production ; NestJS, Prisma, Drizzle et PostgreSQL sur des projets personnels fullstack.
 - Fibre créative : WebGL / Three.js en production, shaders, animations soignées.
@@ -23,17 +24,20 @@
 
 ## Expérience
 
-### Emprunte mon toutou — Développeur front-end Next.js · janv. 2024 – aujourd'hui
+### Emprunte mon toutou — Développeur front-end senior Next.js · janv. 2024 – aujourd'hui
 *CDI de janvier 2024 à janvier 2026, puis mission freelance (depuis janvier 2026, en cours) pour accompagner l'entreprise dans une phase de redressement financier.*
 Startup de 10 personnes (CTO, back, design, produit, marketing, service client), travail principalement en remote. Méthode agile, tickets Jira.
 
 Deux produits :
 - **Emprunte mon toutou** : plateforme communautaire de mise en relation entre propriétaires de chiens et passionnés, **~1 M d'inscrits**.
-- **Super Sitters** (https://app.supersitters.app/) : plateforme de petsitting, **en production**, **20 000 petsitters**, **10 000 réservations**.
+- **Super Sitters** (https://app.supersitters.app/) : marketplace de petsitting, **en production**, **30 000+ inscrits**, **10 000 réservations**.
+
+Les deux produits existent en application web et en applications mobiles iOS et Android.
 
 Réalisations :
 - Maintenance et évolution de l'application communautaire Emprunte mon toutou : nouvelles fonctionnalités, correctifs en production.
-- **Chantier d'un an pour Super Sitters**, en tant que **seul développeur front**, deuxième produit construit sur la même base :
+- **Applications mobiles iOS et Android** des deux produits : adaptation des applications web pour qu'elles fonctionnent avec **Expo** et **React Native**.
+- **Construction de Super Sitters**, en tant que **seul développeur front**, deuxième produit construit sur la même base :
   - participation à la réflexion produit ;
   - refonte du front pour accueillir cette nouvelle variante de l'application ;
   - **messagerie temps réel** avec Mercure ;
@@ -48,11 +52,11 @@ Réalisations :
 - **Développement agentique avec Claude Code** (depuis 2026, mission freelance), dans un cadre rodé basé sur les skills de Matt Pocock :
   - cadrage du besoin avec l'agent et découpage en tâches avant d'écrire du code ;
   - TDD red-green-refactor : test qui échoue d'abord, puis implémentation ;
-  - revue systématique de chaque diff généré avant la pull request ;
+  - relecture systématique de chaque modification de code générée avant la pull request ;
   - context engineering : CLAUDE.md, glossaire du domaine et ADR qui cadrent l'agent sur le projet.
 - Tests de composants avec Vitest ; CI/CD GitHub Actions ; hébergement Vercel.
 
-Stack : Next.js (Pages Router), React, TypeScript, TanStack Query, Zustand, Context React, Tailwind CSS, MUI, next-i18next, Stripe Connect / Stripe Elements, Mercure, API REST Symfony (consommée côté front, authentification par bearer token ; le back Symfony n'est pas touché), API OpenAI, Vitest, GitHub Actions, Vercel, Jira, Claude Code.
+Stack : Next.js (Pages Router), React, TypeScript, Expo, React Native, TanStack Query, Zustand, Context React, Tailwind CSS, MUI, next-i18next, Stripe Connect / Stripe Elements, Mercure, API REST Symfony (consommée côté front, authentification par bearer token ; le back Symfony n'est pas touché), API OpenAI, Vitest, GitHub Actions, Vercel, Jira, Claude Code.
 
 ### Melting.k — Développeur front-end · août 2021 – août 2023
 Agence de communication d'une vingtaine de personnes à Toulouse, organisée autour de chefs de projet.
@@ -123,6 +127,7 @@ Next.js + React Three Fiber, bilingue FR / EN.
 | État & données | zod | perso |
 | 3D | Three.js, WebGL, shaders GLSL | production |
 | 3D | React Three Fiber | perso |
+| Mobile | Expo, React Native (adaptation des applications web pour iOS et Android) | production |
 | Fonctionnel | Intégration d'API REST (auth par bearer token) | production |
 | Fonctionnel | Stripe Connect, Stripe Elements | production |
 | Fonctionnel | Temps réel avec Mercure | production |
@@ -187,18 +192,21 @@ Créatif, pédagogue (cours de danse donnés par le passé, formation d'opérate
 
 - **Ne rien inventer.** Respecter le niveau de preuve : une compétence « perso », « formation » ou « notions » n'est jamais présentée comme une expérience en entreprise.
 - Reprendre le vocabulaire de l'offre quand il désigne exactement ce qui est écrit ici (« React Query » pour TanStack Query, « SSR » pour getServerSideProps, « temps réel » pour Mercure). Jamais pour une compétence absente ou d'un niveau de preuve inférieur.
-- Expérience Emprunte mon toutou : un seul bloc « janv. 2024 – aujourd'hui » (près de 3 ans), sans préciser le type de contrat sur le CV. Ne jamais écrire « CDI » pour toute la période, ni « 3 ans de CDI ». Dans une lettre, si la disponibilité immédiate est évoquée, l'expliquer par la mission freelance en cours chez Emprunte mon toutou, présentée comme une marque de confiance de l'entreprise.
+- Expérience Emprunte mon toutou : un seul bloc « janv. 2024 – aujourd'hui » (près de 3 ans), intitulé « Développeur front-end senior Next.js », sans préciser le type de contrat sur le CV (ni CDI, ni freelance, ni mission, y compris dans la ligne de contexte sous l'intitulé). Ne jamais écrire « CDI » pour toute la période, ni « 3 ans de CDI ». Dans une lettre, si la disponibilité immédiate est évoquée, l'expliquer par la mission freelance en cours chez Emprunte mon toutou, présentée comme une marque de confiance de l'entreprise.
 - Expérience Melting.k : pas de mention « alternance » dans l'intitulé ni dans la synthèse, mais jamais présentée comme un CDI. Le titre RNCP obtenu en alternance reste dans la Formation.
-- Intitulé par défaut : « Développeur front-end React / Next.js ». « Développeur fullstack TypeScript » seulement si l'offre est fullstack, en s'appuyant sur les projets perso et la modération IA.
-- Ne jamais présenter le candidat comme junior : niveau **confirmé** (5 ans d'expérience front-end).
-- Super Sitters : toujours « seul développeur front », dans une équipe avec le produit, le CTO et le développeur back. Ne jamais écrire « mené seul la construction » ni laisser entendre que le produit a été construit seul.
+- Intitulé par défaut : « Développeur front-end senior React / Next.js ». « Développeur fullstack TypeScript senior » seulement si l'offre est fullstack, en s'appuyant sur les projets perso et la modération IA.
+- Positionnement **senior** (5 ans d'expérience front-end, dont près de 3 ans sur des produits à ~1 M et 30 000+ inscrits) : le dire dans l'intitulé et la synthèse. Jamais junior.
+- Super Sitters : toujours « seul développeur front », dans une équipe avec le produit, le CTO et le développeur back. Ne jamais écrire « mené seul la construction » ni laisser entendre que le produit a été construit seul. Ne pas donner de durée au chantier (« pendant un an ») : elle paraît incohérente avec la période 2024 – aujourd'hui.
+- Mettre en avant dès la première puce Emprunte mon toutou : développement des deux applications web (~1 M et 30 000+ inscrits) et de leurs applications mobiles iOS / Android.
+- Expo / React Native : uniquement l'adaptation des applications web pour iOS et Android, jamais une application native écrite de zéro.
+- Pas de jargon d'outil incompris hors de l'équipe (« diff », « PR ») : écrire « chaque modification de code ».
+- Formation : écrire « Master 1 », jamais « Master » seul.
 - Si l'offre touche à l'IA, au LLM ou à la modération, placer la modération IA en production en tête de la synthèse.
 - Tests : citer Vitest dans la stack sans formule minimisante (« quelques tests ») ; pour démontrer une pratique des tests, s'appuyer sur le TDD chez Emprunte mon toutou (depuis 2026) et sur JobHunt (fixtures réelles, tests d'intégration).
-- IA pour le dev : la présenter comme un cadre maîtrisé où le développeur garde la main (cadrage, tests, revue de chaque diff), jamais comme « l'IA code à ma place ». Toujours préciser « depuis 2026 » pour l'usage en production. Développer davantage si l'offre parle d'IA, d'outillage ou de productivité ; sinon, une ligne suffit.
+- IA pour le dev : la présenter comme un cadre maîtrisé où le développeur garde la main (cadrage, tests, relecture de chaque modification de code), jamais comme « l'IA code à ma place ». Toujours préciser « depuis 2026 » pour l'usage en production. Développer davantage si l'offre parle d'IA, d'outillage ou de productivité ; sinon, une ligne suffit.
 - **Jamais de WordPress.** PHP n'est jamais un argument.
-- Vue, Nuxt, Angular, Svelte, React Native : seulement « ouvert à », jamais comme compétence.
+- Vue, Nuxt, Angular, Svelte : seulement « ouvert à », jamais comme compétence.
 - Projets à mettre en avant, dans cet ordre de priorité : JobHunt, Trello-like (NestApp), Simulateur de portefeuille, Portfolio.
 - Ne jamais mentionner le salaire, ni la période de recherche d'emploi de 2023 – 2024.
-- Pas de photo sur les CV.
 - Langue : celle de l'offre (français par défaut, anglais si l'annonce est en anglais).
 - Ton : personnel et direct, à la première personne, phrases simples, sans formules toutes faites ; vouvoiement dans les lettres.

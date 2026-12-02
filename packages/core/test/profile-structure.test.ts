@@ -34,7 +34,7 @@ describe("structure du Profil (profile/cv.md)", () => {
     expect(first?.heading).toEqual({
       kind: "experience",
       organization: "Emprunte mon toutou",
-      role: "Développeur front-end Next.js",
+      role: "Développeur front-end senior Next.js",
       period: "janv. 2024 – aujourd'hui",
     });
     expect(first?.note).toMatch(/^CDI de janvier 2024/);
@@ -61,7 +61,7 @@ describe("structure du Profil (profile/cv.md)", () => {
       domain: "Tests",
       skill: "Vitest",
       levels: ["production", "perso"],
-      precision: "quelques tests de composants",
+      precision: "tests de composants ; TDD avec Claude Code depuis 2026",
     });
   });
 });
