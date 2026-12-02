@@ -7,3 +7,6 @@ backups/
 .DS_Store
 next-env.d.ts
 *.tsbuildinfo
+
+# Photo du CV : donnée personnelle, hors du dépôt public
+profile/photo.*

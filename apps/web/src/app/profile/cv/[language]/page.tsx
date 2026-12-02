@@ -1,6 +1,6 @@
 import { listGeneralCvs } from "@jobhunt/core/db";
 import { CV_LANGUAGES, type CvLanguage, cvLanguageLabel } from "@jobhunt/core/domain";
-import { getIdentity } from "@jobhunt/core/profile";
+import { getIdentity, loadCvPhoto } from "@jobhunt/core/profile";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CvSheet } from "@/components/cv-sheet";
@@ -38,7 +38,7 @@ export default async function GeneralCvPage({ params }: PageProps<"/profile/cv/[
         )}
       </div>
       {entry ? (
-        <CvSheet cv={entry.content} identity={getIdentity()} />
+        <CvSheet cv={entry.content} identity={getIdentity()} photo={loadCvPhoto()} />
       ) : (
         <EmptyState title="Pas encore de CV général dans cette langue">
           Génère-le depuis l'onglet <Link href="/admin/cvs">CV généraux</Link>.

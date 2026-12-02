@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { DomainError } from "./domain/action-result";
 import {
   CriteriaDocument,
@@ -74,6 +74,20 @@ export function getIdentity(): Identity {
 
 export function saveIdentity(identity: Identity, expectedHash: string): string {
   return writeProfileFile("identity.json", formatJson(IdentitySchema.parse(identity)), expectedHash);
+}
+
+const PHOTO_TYPES = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" } as const;
+
+/**
+ * Photo des CV : profile/photo.{jpg,jpeg,png,webp}, hors du dépôt (.gitignore), en data URI pour que
+ * la feuille A4 reste autonome à l'impression. null sans photo.
+ */
+export function loadCvPhoto(): string | null {
+  for (const [ext, type] of Object.entries(PHOTO_TYPES)) {
+    const path = profilePath(`photo.${ext}`);
+    if (existsSync(path)) return `data:${type};base64,${readFileSync(path).toString("base64")}`;
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 import { getClusterDetail } from "@jobhunt/core/db";
 import { parseStoredTailoredCv } from "@jobhunt/core/domain";
-import { getIdentity } from "@jobhunt/core/profile";
+import { getIdentity, loadCvPhoto } from "@jobhunt/core/profile";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CvSheet } from "@/components/cv-sheet";
@@ -34,7 +34,7 @@ export default async function TailoredCvPage({ params }: PageProps<"/jobs/[clust
         )}
       </div>
       {cv ? (
-        <CvSheet cv={cv} identity={getIdentity()} />
+        <CvSheet cv={cv} identity={getIdentity()} photo={loadCvPhoto()} />
       ) : (
         <EmptyState title="Aucun CV ciblé pour cette offre">
           Génère-le depuis la fiche de l'offre (section « CV ciblé »).

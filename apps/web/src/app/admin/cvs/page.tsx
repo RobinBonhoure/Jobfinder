@@ -14,7 +14,7 @@ export default async function GeneralCvsPage() {
     <div className="max-w-4xl">
       <SettingsSection
         title="CV généraux"
-        description="Un CV d'une page par langue, rédigé à partir du Profil sans offre précise. Il ne se modifie pas ici : on corrige le Profil, puis on régénère."
+        description="Un CV de deux pages au plus par langue, rédigé à partir du Profil sans offre précise. Il ne se modifie pas ici : on corrige le Profil, puis on régénère."
       >
         {CV_LANGUAGES.map((language) => {
           const entry = cvs[language];

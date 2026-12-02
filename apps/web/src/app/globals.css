@@ -126,15 +126,37 @@ kbd {
 
 /* Feuille de CV : garde les fonds colorés (puces de stack) à l'impression. */
 .cv-sheet {
+  position: relative;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }
 
-/* Impression (CV) : seule la feuille A4 sort, sans la coque de l'app ni le défilement. */
+/* À l'écran : repère de fin de la page 1 (297 mm moins sa marge basse d'impression). */
+.cv-sheet::after {
+  content: "";
+  position: absolute;
+  top: 285mm;
+  right: 0;
+  left: 0;
+  border-top: 1px dashed #b8c2d6;
+  pointer-events: none;
+}
+
+/*
+ * Impression (CV) : seule la feuille A4 sort, sans la coque de l'app ni le défilement.
+ * Pas de marge latérale ni en haut de la page 1 (bandeau d'en-tête à fond perdu) ; 12 mm ailleurs,
+ * pour que la page 2 ne colle pas au bord.
+ */
 @media print {
   @page {
     size: A4;
-    margin: 0;
+    margin: 12mm 0;
+  }
+  @page :first {
+    margin-top: 0;
+  }
+  .cv-sheet::after {
+    display: none;
   }
   html,
   body,

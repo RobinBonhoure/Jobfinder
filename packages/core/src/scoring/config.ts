@@ -5,8 +5,8 @@ export const PROMPT_VERSION = "scoring.v4";
 export const EXTRACTION_PROMPT_VERSION = "capture.v1";
 export const OUTREACH_PROMPT_VERSION = "outreach.v1";
 export const COVER_LETTER_PROMPT_VERSION = "cover-letter.v2";
-export const TAILORED_CV_PROMPT_VERSION = "tailored-cv.v1";
-export const GENERAL_CV_PROMPT_VERSION = "general-cv.v1";
+export const TAILORED_CV_PROMPT_VERSION = "tailored-cv.v2";
+export const GENERAL_CV_PROMPT_VERSION = "general-cv.v2";
 
 export const scoringModel = () => env().SCORING_MODEL;
 export const outreachModel = () => env().OUTREACH_MODEL;
