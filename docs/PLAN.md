@@ -99,7 +99,8 @@ jobhunt/
 ├─ packages/
 │  └─ core/         Domaine : types, schémas zod, adaptateurs, normalisation, dédup, filtre, scoring, schéma DB
 ├─ profile/
-│  ├─ cv.md         CV en Markdown, injecté dans les prompts
+│  ├─ profile.json  Le Profil (ADR-012) : source du CV (sans LLM) et du texte lu par les LLM
+│  ├─ cv-translations.en.json  Traductions figées du CV anglais
 │  ├─ criteria.json Critères du filtre (Mots-clés, ADR-010), validés par zod et relus à chaud
 │  └─ boards.json   Registre de départ (boards ATS + flux), importé par `seed-sources`
 ├─ pnpm-workspace.yaml
@@ -277,7 +278,7 @@ Index :
 | content_hash | char(64) | |
 | prompt_version | text | `scoring.v1` |
 | model | text | `claude-haiku-4-5` |
-| profile_hash | char(64) | Empreinte SHA-256 de `profile/cv.md` (le Profil) au moment du scoring |
+| profile_hash | char(64) | Empreinte SHA-256 du texte du Profil (Identité + `profile/profile.json`) au moment du scoring |
 | status | enum | `ok`, `failed` |
 | score | int null | |
 | justification | text null | |
@@ -307,7 +308,6 @@ Index : `unique(content_hash, prompt_version, model, profile_hash)`.
 | next_action_at | date null | Relance calculée (+7 j après candidature, +10 j après relance), modifiable |
 | channel | text null | `ats`, `email`, `linkedin`, `referral` |
 | draft_subject / draft_body | text null | Brouillon du module B |
-| tailored_cv | jsonb null | CV ciblé de l'offre (§7.8), réécrit à chaque génération |
 | notes | text | |
 | created_at / updated_at | timestamptz | |
 
@@ -579,7 +579,7 @@ Les annonces capturées manuellement passent le filtre en mode **conseil** : les
 
 **Sélection** : les clusters dont `score_status = pending`, en prenant le `content_hash` de l'annonce canonique.
 
-0. **Scores obsolètes** : avant chaque passage, les clusters ouverts et non écartés dont le score ne correspond plus à la clé courante (prompt, modèle ou Profil modifié) repassent en `pending` (`requeueStaleScores`). Modifier `profile/cv.md` fait donc re-scorer au passage suivant.
+0. **Scores obsolètes** : avant chaque passage, les clusters ouverts et non écartés dont le score ne correspond plus à la clé courante (prompt, modèle ou Profil modifié) repassent en `pending` (`requeueStaleScores`). Modifier le Profil (`profile/profile.json` ou l'Identité) fait donc re-scorer au passage suivant.
 1. **Lookup du cache** : `llm_scores` sur `(content_hash, prompt_version, model, profile_hash)`.
    - Trouvé avec `status = ok` → on réutilise. **Aucun appel API.**
    - Trouvé avec `status = failed` et `attempts >= 2` → `score_status = failed`, sans nouvel appel automatique (le bouton « rescorer » force un appel).
@@ -616,7 +616,7 @@ export const JobScoreSchema = z.object({
 
 ### 7.4 Prompt
 
-Fichier `packages/core/prompts/scoring.v1.md` (les prompts `capture.v1.md` et `outreach.v1.md` sont au même endroit). Il est versionné : **toute modification crée un `scoring.v2.md`** et change `PROMPT_VERSION`, ce qui invalide le cache de façon traçable. Le CV (`profile/cv.md`) et les critères sont injectés au chargement.
+Fichier `packages/core/prompts/scoring.v1.md` (les prompts `capture.v1.md` et `outreach.v1.md` sont au même endroit). Il est versionné : **toute modification crée un `scoring.v2.md`** et change `PROMPT_VERSION`, ce qui invalide le cache de façon traçable. Le texte du Profil (composé à partir de `profile/profile.json`) et les critères sont injectés au chargement.
 
 ```markdown
 <!-- system -->
@@ -693,22 +693,19 @@ Bouton « Générer la lettre de motivation » sur la fiche d'une offre. Appel s
 - Pas de cache : une lettre est relue et retouchée à la main, la régénérer est un choix explicite qui écrase le brouillon (confirmation).
 - Le prompt interdit d'inventer une expérience ou une techno absente du CV : le texte reste vérifiable en entretien.
 
-### 7.8 CV ciblé (`core/outreach/tailored-cv.ts`)
+### 7.8 CV construit sans LLM et traduction figée (ADR-012)
 
-Section « CV ciblé » sur la fiche d'une offre. Même appel que la lettre (`OUTREACH_MODEL`, prompt `tailored-cv.v1.md`, mêmes variables d'offre via `loadOfferForWriting`), sortie structurée `TailoredCvSchema` (`domain/cv.ts`) : intitulé, accroche, expériences et puces choisies et réordonnées, projets, compétences, formation, langues, `gaps`.
+- **CV** (`core/domain/profile-data.ts`, `buildCv`) : construit à l'affichage à partir de `profile/profile.json`, sans LLM ; seuls les éléments cochés « sur le CV » y figurent, dans l'ordre du Profil. Même Profil, même CV, jamais périmé. Le même CV sert pour toutes les offres (plus de CV ciblé). Page d'impression `/profile/cv/[language]`, gabarit A4 `components/cv-sheet.tsx` ; l'Identité vient de `profile/identity.json`.
+- **Anglais** : chaque texte passe par `profile/cv-translations.en.json` (texte français → anglais). « Traduire » (`core/outreach/cv-translation.ts`, `OUTREACH_MODEL`, prompt `cv-translation.v1.md`) ne demande que les textes sans traduction ; les traductions se corrigent à la main dans `/admin/cvs`. Un texte sans traduction reste en français et est signalé.
+- Retouches : le texte de la feuille est modifiable avant « Imprimer → PDF », sans enregistrement. Une correction durable va dans le Profil.
+- Aucune dépendance PDF : l'impression du navigateur suffit (`@media print` dans `globals.css`). Un badge signale une feuille qui dépasse deux pages A4.
 
-- Le modèle ne produit que le contenu, dans la langue de l'offre ; l'Identité vient de `profile/identity.json`, la mise en page du gabarit A4 commun (`components/cv-sheet.tsx`, page `/jobs/[id]/cv`).
-- Rangé dans `applications.tailored_cv` ; régénérer l'écrase (confirmation). Pas d'historique : le CV envoyé est le PDF imprimé.
-- Retouches : le texte de la feuille est modifiable directement avant « Imprimer → PDF », sans enregistrement. Une correction durable va dans le Profil ; une consigne ponctuelle passe par le champ « consignes ».
-- Aucune dépendance PDF : l'impression du navigateur suffit (`@media print` dans `globals.css`). Un badge signale une feuille qui dépasse une page A4.
+### 7.9 Profil et Critères modifiables dans l'app (ADR-009, ADR-012)
 
-### 7.9 CV général, Profil et Critères modifiables dans l'app (ADR-009)
-
-- **CV général** (`core/outreach/general-cv.ts`) : un par langue (fr, en), sans offre. `OUTREACH_MODEL`, prompt `general-cv.v1.md`, sortie `GeneralCvSchema` (le contenu du CV ciblé sans `gaps`). Rangé dans la table `general_cvs` (clé : langue) avec l'empreinte du Profil à la génération : différente de l'actuelle, le CV est signalé périmé. Régénération manuelle uniquement. Page d'impression `/profile/cv/[language]`, même gabarit que le CV ciblé.
-- **Admin** (`/admin`, une entrée dans la barre latérale ; `/profile` et `/criteria` y redirigent) : onglets Identité, Profil, CV généraux, Critères, sur le modèle des réglages de Linear. Toasts et combobox via Base UI (ADR-011).
+- **Admin** (`/admin`, une entrée dans la barre latérale ; `/profile` et `/criteria` y redirigent) : onglets Profil, CV et traduction, Identité, Critères, sur le modèle des réglages de Linear. Toasts et combobox via Base UI (ADR-011).
 - **Identité** (`/admin/identity`) : chaque champ s'enregistre quand on le quitte, s'il est valide ; un toast propose « Annuler ».
-- **Profil** (`/admin/profile`) : `profile/cv.md` reste la source. Les sections dont la forme est reconnue et relue sans perte (`core/domain/profile-structure.ts`) s'éditent en fiches (Expérience, Projets : titre en champs, note, contenu, stack en pastilles), en tableau (Compétences : domaine proposé parmi les existants, Niveaux de preuve cumulables et précision) ou en lignes datées (Formation) ; les autres restent du texte, et un mode Markdown donne le fichier entier. Le brouillon est gardé dans le navigateur jusqu'à « Publier » ; publier change l'empreinte du Profil : les offres ouvertes repartent au scoring à la fenêtre suivante (le bouton en donne le nombre). « Ce que lit le LLM » montre le texte composé (Identité + cv.md).
-- **CV généraux** (`/admin/cvs`) : génération et régénération par langue.
+- **Profil** (`/admin/profile`) : `profile/profile.json`, en onglets (CV, Expériences, Projets, Formation, Compétences, Pour l'IA). Chaque champ porte une pastille « CV » (imprimé) ou « IA » (lu seulement par les LLM) ; réalisations, technos, projets, formations et centres d'intérêt se cochent « sur le CV ». L'aperçu du CV, à côté, suit chaque frappe. Le brouillon est gardé dans le navigateur jusqu'à « Enregistrer » ; enregistrer change l'empreinte du Profil : les offres ouvertes repartent au scoring à la fenêtre suivante (le bouton en donne le nombre). « Ce que lit l'IA » montre le texte composé (`composeProfileText`).
+- **CV et traduction** (`/admin/cvs`) : liens d'impression, état de la traduction anglaise, bouton « Traduire », tableau des traductions figées.
 - **Critères** (`/admin/criteria`) : éléments en pastilles, modifiés au clic, enregistrés dès qu'ils sont validés puis réappliqués (`refilterOpenJobs`) ; un toast donne l'effet (« 3 offres écartées, 1 repêchée ») avec « Annuler ». À côté de chaque élément, le nombre d'offres des 30 derniers jours où il est trouvé (`criteriaHits`). Un testeur montre ce que les Critères font d'un exemple d'offre.
 - Écriture des fichiers par `core/src/profile.ts` : refus si le fichier a changé depuis son chargement (empreinte), écriture atomique, JSON formaté comme Biome. L'app ne lance jamais git.
 
@@ -801,7 +798,7 @@ type ActionResult<T> =
 | `deleteContact` (B) | `contactId` | `deleted_at = now()` | |
 | `generateCoverLetter` | `clusterId`, `extra?` | Rédige la lettre de motivation de l'offre (§7.7) et l'écrit dans `applications.draft_subject` / `draft_body` ; crée l'`application(kind=job, status=to_apply)` si elle n'existe pas. | `VALIDATION` (clé API absente, description trop courte), `UPSTREAM` |
 | `saveCoverLetter` | `applicationId`, `subject`, `body` | Enregistre la lettre corrigée à la main. | `NOT_FOUND` |
-| `generateTailoredCv` | `clusterId`, `extra?` | Compose le CV ciblé de l'offre (§7.8) et l'écrit dans `applications.tailored_cv` ; crée l'`application(kind=job, status=to_apply)` si elle n'existe pas. | `VALIDATION` (clé API absente, description trop courte), `UPSTREAM` |
+| `translateMissingCvTexts` | — | Traduit par LLM les textes du CV sans traduction anglaise et les ajoute aux traductions figées (§7.8). | `VALIDATION` (clé API absente), `UPSTREAM` |
 | `generateOutreachDraft` (B) | `companyId`, `contactId` | Crée ou met à jour l'`application(kind=spontaneous)` avec le brouillon. | `UPSTREAM` |
 | `markOutreachSent` (B) | `applicationId` | `status = applied`, événement `sent`, `info_notice_sent_at` si le contact est nominatif. | |
 
@@ -850,7 +847,7 @@ Un contact **nominatif** n'entre que par saisie manuelle, par exemple un recrute
 ### 9.3 Génération du message (`core/outreach`)
 
 - Entrées :
-  - `profile/cv.md` ;
+  - le texte du Profil (Identité + `profile/profile.json`) ;
   - un extrait du texte des pages déjà récupérées (accueil + carrières, 6 000 caractères max) ;
   - les tags de l'entreprise ;
   - les notes de Robin.

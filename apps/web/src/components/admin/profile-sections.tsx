@@ -1,375 +1,639 @@
 "use client";
 
-import { Autocomplete } from "@base-ui/react/autocomplete";
 import {
-  type EntryHeading,
-  emptyEntry,
+  type CvSkillGroup,
+  type Education,
+  type Experience,
   PROOF_LEVELS,
-  type ProfileEntry,
+  type ProfileData,
+  type Project,
   proofLevelLabel,
-  type SectionBody,
-  type SkillRow,
-  type TimelineItem,
+  type Skill,
 } from "@jobhunt/core/domain";
-import { useState } from "react";
-import { autoGrowClass } from "../form-kit";
-import { inputClass } from "../ui";
+import type { ReactNode } from "react";
+import {
+  addButtonClass,
+  ChipsInput,
+  CvLinesEditor,
+  Field,
+  LinesEditor,
+  move,
+  OnCvSwitch,
+  RowActions,
+  removeAt,
+  replaceAt,
+  smallInput,
+  textareaClass,
+} from "./profile-fields";
 
-// Éditeurs des sections structurées du Profil : fiches (expériences, projets), tableau (compétences), lignes
-// datées (formation). Chacun reçoit le corps de la section et renvoie le corps modifié.
+// Contenu des onglets de l'éditeur du Profil. Chacun reçoit le Profil en cours et renvoie la partie modifiée.
 
-export const proseClass = `${inputClass} ${autoGrowClass} leading-relaxed`;
-const smallInput = `${inputClass} py-1`;
+type Patch = (change: Partial<ProfileData>) => void;
 
-const move = <T,>(list: T[], i: number, delta: -1 | 1): T[] => {
-  const next = [...list];
-  const [item] = next.splice(i, 1);
-  if (item === undefined) return list;
-  next.splice(Math.max(0, Math.min(next.length, i + delta)), 0, item);
-  return next;
-};
+/** Introduction d'un onglet : à quoi il sert, en une ou deux phrases. */
+export function TabIntro({ children }: { children: ReactNode }) {
+  return <p className="max-w-[72ch] text-sm text-ink-3">{children}</p>;
+}
 
-/** Boutons monter / descendre / supprimer d'une ligne ou d'une fiche. */
-function RowActions({
-  index,
-  count,
-  label,
-  onMove,
-  onRemove,
-}: {
-  index: number;
-  count: number;
-  label: string;
-  onMove: (delta: -1 | 1) => void;
-  onRemove: () => void;
-}) {
-  const btn =
-    "cursor-pointer rounded px-1.5 py-0.5 text-ink-3 hover:bg-surface-2 hover:text-ink disabled:cursor-default disabled:opacity-30";
+/** Fiche (expérience, projet, formation) : bordure, grisée si elle n'est pas sur le CV. */
+function Card({ dimmed, children }: { dimmed: boolean; children: ReactNode }) {
   return (
-    <span className="flex shrink-0 items-center">
-      <button
-        type="button"
-        className={btn}
-        disabled={index === 0}
-        aria-label={`Monter ${label}`}
-        onClick={() => onMove(-1)}
-      >
-        ↑
-      </button>
-      <button
-        type="button"
-        className={btn}
-        disabled={index === count - 1}
-        aria-label={`Descendre ${label}`}
-        onClick={() => onMove(1)}
-      >
-        ↓
-      </button>
-      <button
-        type="button"
-        className={`${btn} hover:text-bad`}
-        aria-label={`Supprimer ${label}`}
-        onClick={onRemove}
-      >
-        ×
-      </button>
-    </span>
+    <article
+      className={`space-y-3 rounded-lg border p-4 transition-colors ${
+        dimmed ? "border-dashed border-line-strong bg-canvas/40" : "border-line bg-surface"
+      }`}
+    >
+      {children}
+    </article>
   );
 }
 
-/** Stack d'une fiche : une pastille par techno ; Entrée ou virgule pour ajouter. */
-function StackInput({ items, onChange }: { items: string[]; onChange: (items: string[]) => void }) {
-  const [draft, setDraft] = useState("");
-  const add = () => {
-    const value = draft.trim();
-    if (value) onChange([...items, value]);
-    setDraft("");
-  };
-  return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2 py-1.5 focus-within:border-accent">
-      <span className="text-xs font-medium text-ink-3">Stack</span>
-      {items.map((item, i) => (
-        <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: une même techno peut figurer deux fois.
-          key={i}
-          className="inline-flex items-center gap-1 rounded bg-surface-2 py-0.5 pr-0.5 pl-1.5 text-[0.8125rem]"
-        >
-          {item}
-          <button
-            type="button"
-            aria-label={`Retirer ${item}`}
-            className="cursor-pointer rounded px-1 text-ink-3 hover:bg-bad-bg hover:text-bad"
-            onClick={() => onChange(items.filter((_, j) => j !== i))}
-          >
-            ×
-          </button>
-        </span>
-      ))}
-      <input
-        aria-label="Ajouter une techno"
-        className="min-w-32 flex-1 bg-transparent py-0.5 text-sm text-ink outline-none placeholder:text-ink-3"
-        placeholder="Ajouter une techno…"
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || (e.key === "," && !draft.includes("("))) {
-            e.preventDefault();
-            add();
-          } else if (e.key === "Backspace" && draft === "" && items.length > 0) {
-            onChange(items.slice(0, -1));
-          }
-        }}
-        onBlur={add}
-      />
-    </div>
-  );
-}
+const confirmRemove = (what: string) => window.confirm(`Supprimer ${what} ?`);
 
-function HeadingFields({
-  heading,
-  onChange,
-}: {
-  heading: EntryHeading;
-  onChange: (h: EntryHeading) => void;
-}) {
-  const field = (label: string, value: string, set: (v: string) => void, className = "") => (
-    <label className={`flex min-w-0 flex-col gap-0.5 ${className}`}>
-      <span className="text-[0.6875rem] font-medium tracking-wide text-ink-3 uppercase">{label}</span>
-      <input className={`${smallInput} font-medium`} value={value} onChange={(e) => set(e.target.value)} />
-    </label>
-  );
-  if (heading.kind === "raw")
-    return field("Titre", heading.text, (text) => onChange({ kind: "raw", text }), "flex-1");
-  if (heading.kind === "experience")
-    return (
-      <div className="grid flex-1 gap-2 @md:grid-cols-2 @3xl:grid-cols-[1fr_1fr_12rem]">
-        {field("Entreprise", heading.organization, (organization) => onChange({ ...heading, organization }))}
-        {field("Poste", heading.role, (role) => onChange({ ...heading, role }))}
-        {field("Période", heading.period, (period) => onChange({ ...heading, period }))}
-      </div>
-    );
-  return (
-    <div className="grid flex-1 gap-2 @md:grid-cols-2 @3xl:grid-cols-[1fr_7rem_1.4fr_9rem]">
-      {field("Nom", heading.name, (name) => onChange({ ...heading, name }))}
-      {field("Année", heading.year, (year) => onChange({ ...heading, year }))}
-      {field("Lien", heading.link, (link) => onChange({ ...heading, link }))}
-      {field("Note", heading.note, (note) => onChange({ ...heading, note }))}
-    </div>
-  );
-}
+// ---------------------------------------------------------------------------------------------
+// En-tête du CV
 
-function EntriesEditor({
-  body,
-  onChange,
-}: {
-  body: Extract<SectionBody, { kind: "entries" }>;
-  onChange: (b: SectionBody) => void;
-}) {
-  const noun = body.entryKind === "experience" ? "expérience" : "projet";
-  const setEntries = (entries: ProfileEntry[]) => onChange({ ...body, entries });
-  const patch = (i: number, change: Partial<ProfileEntry>) =>
-    setEntries(body.entries.map((e, j) => (j === i ? { ...e, ...change } : e)));
+export function CvHeaderTab({ data, patch }: { data: ProfileData; patch: Patch }) {
+  const groups = data.cvSkills;
+  const setGroups = (cvSkills: CvSkillGroup[]) => patch({ cvSkills });
   return (
-    <div className="space-y-3 p-4">
-      {body.intro && (
-        <textarea
-          aria-label="Introduction de la section"
-          className={proseClass}
-          value={body.intro}
-          onChange={(e) => onChange({ ...body, intro: e.target.value })}
+    <div className="space-y-5">
+      <TabIntro>
+        Ce qui ouvre le CV, sous ton nom : le titre, l'accroche, puis les compétences (lues en premier).
+      </TabIntro>
+      <Field label="Titre" cv help={`${data.headline.length} / 80 caractères`}>
+        <input
+          className={smallInput}
+          value={data.headline}
+          onChange={(e) => patch({ headline: e.target.value })}
         />
-      )}
-      {body.entries.map((entry, i) => (
-        <article
-          // biome-ignore lint/suspicious/noArrayIndexKey: fiches sans identifiant stable dans le fichier.
-          key={i}
-          className="@container space-y-2.5 rounded-lg border border-line bg-canvas/60 p-3"
-        >
-          <div className="flex items-start gap-2">
-            <HeadingFields heading={entry.heading} onChange={(heading) => patch(i, { heading })} />
+      </Field>
+      <Field
+        label="Accroche"
+        cv
+        help={`${data.summary.length} / 600 caractères · 2 ou 3 phrases, à la première personne`}
+      >
+        <textarea
+          className={`${textareaClass} min-h-20`}
+          value={data.summary}
+          onChange={(e) => patch({ summary: e.target.value })}
+        />
+      </Field>
+
+      <div className="space-y-2">
+        <h3 className="flex items-center gap-1.5 text-sm font-semibold">Compétences affichées sur le CV</h3>
+        <p className="text-xs text-ink-3">
+          Des groupes de pastilles, dans l'ordre du CV. Le tableau complet, avec les niveaux de preuve, est
+          dans l'onglet « Compétences (IA) ».
+        </p>
+        {groups.map((g, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: groupes sans identifiant stable dans le fichier.
+          <div key={i} className="flex items-start gap-2">
+            <input
+              aria-label="Nom du groupe"
+              placeholder="Groupe"
+              className={`${smallInput} w-44! shrink-0 font-medium`}
+              value={g.category}
+              onChange={(e) => setGroups(replaceAt(groups, i, { ...g, category: e.target.value }))}
+            />
+            <div className="min-w-0 flex-1">
+              <ChipsInput
+                items={g.items}
+                make={(name) => name}
+                placeholder="Ajouter une compétence…"
+                onChange={(items) => setGroups(replaceAt(groups, i, { ...g, items }))}
+              />
+            </div>
             <RowActions
               index={i}
-              count={body.entries.length}
-              label={`la fiche ${i + 1}`}
-              onMove={(d) => setEntries(move(body.entries, i, d))}
+              count={groups.length}
+              label={`le groupe ${g.category || i + 1}`}
+              onMove={(d) => setGroups(move(groups, i, d))}
               onRemove={() => {
-                if (
-                  entry.content.trim() &&
-                  !window.confirm(`Supprimer cette fiche (${noun}) et son contenu ?`)
-                )
-                  return;
-                setEntries(body.entries.filter((_, j) => j !== i));
+                if (g.items.length === 0 || confirmRemove(`le groupe « ${g.category} »`))
+                  setGroups(removeAt(groups, i));
               }}
             />
           </div>
-          {(body.entryKind === "experience" || entry.note) && (
-            <input
-              aria-label="Note en italique"
-              className={`${smallInput} italic`}
-              placeholder="Note en italique (contrat, contexte…)"
-              value={entry.note}
-              onChange={(e) => patch(i, { note: e.target.value })}
-            />
+        ))}
+        <button
+          type="button"
+          className={addButtonClass}
+          onClick={() => setGroups([...groups, { category: "", items: [] }])}
+        >
+          + Ajouter un groupe
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Expériences
+
+const emptyExperience = (): Experience => ({
+  company: "",
+  title: "",
+  start: "",
+  end: "",
+  onCv: true,
+  context: "",
+  notes: "",
+  achievements: [],
+  stack: [],
+});
+
+const DATE_HELP = "AAAA-MM (ou AAAA)";
+
+function ExperienceCard({
+  e,
+  index,
+  count,
+  onChange,
+  onMove,
+  onRemove,
+}: {
+  e: Experience;
+  index: number;
+  count: number;
+  onChange: (e: Experience) => void;
+  onMove: (d: -1 | 1) => void;
+  onRemove: () => void;
+}) {
+  const set = (change: Partial<Experience>) => onChange({ ...e, ...change });
+  return (
+    <Card dimmed={!e.onCv}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-semibold">
+          {e.company || "Nouvelle expérience"}
+          {!e.onCv && (
+            <span className="ml-2 text-xs font-normal text-ink-3">pas sur le CV, lue par l'IA</span>
           )}
-          <textarea
-            aria-label="Description et réalisations"
-            className={`${proseClass} min-h-16`}
-            placeholder="Description et réalisations (Markdown : - pour une liste, **gras**)"
-            value={entry.content}
-            onChange={(e) => patch(i, { content: e.target.value })}
+        </h3>
+        <span className="flex items-center gap-3">
+          <OnCvSwitch checked={e.onCv} onChange={(onCv) => set({ onCv })} />
+          <RowActions
+            index={index}
+            count={count}
+            label={e.company || "l'expérience"}
+            onMove={onMove}
+            onRemove={onRemove}
           />
-          <StackInput items={entry.stack} onChange={(stack) => patch(i, { stack })} />
-        </article>
-      ))}
-      <button
-        type="button"
-        className="cursor-pointer rounded-md px-2 py-1 text-sm text-accent hover:bg-sel"
-        onClick={() => setEntries([...body.entries, emptyEntry(body.entryKind)])}
+        </span>
+      </div>
+      <div className="grid gap-3 md:grid-cols-[1fr_1.6fr] 2xl:grid-cols-[1fr_1.6fr_7.5rem_10rem]">
+        <Field label="Entreprise" cv>
+          <input
+            className={smallInput}
+            value={e.company}
+            onChange={(ev) => set({ company: ev.target.value })}
+          />
+        </Field>
+        <Field label="Intitulé du poste" cv>
+          <input
+            className={`${smallInput} font-medium`}
+            value={e.title}
+            onChange={(ev) => set({ title: ev.target.value })}
+          />
+        </Field>
+        <Field label="Début" cv>
+          <input
+            className={smallInput}
+            placeholder={DATE_HELP}
+            value={e.start}
+            onChange={(ev) => set({ start: ev.target.value.trim() })}
+          />
+        </Field>
+        <Field label="Fin" cv>
+          {e.end === "" ? (
+            <span className="flex h-[1.875rem] items-center justify-between gap-2 rounded-md border border-line-strong px-2.5 text-sm">
+              En cours
+              <button
+                type="button"
+                className="cursor-pointer text-xs text-accent hover:underline"
+                onClick={() => set({ end: e.start })}
+              >
+                Terminer
+              </button>
+            </span>
+          ) : (
+            <span className="flex items-center gap-1">
+              <input
+                className={smallInput}
+                placeholder={DATE_HELP}
+                value={e.end}
+                onChange={(ev) => set({ end: ev.target.value.trim() })}
+              />
+              <button
+                type="button"
+                title="Poste en cours"
+                className="cursor-pointer rounded px-1 text-xs text-ink-3 hover:text-ink"
+                onClick={() => set({ end: "" })}
+              >
+                En cours
+              </button>
+            </span>
+          )}
+        </Field>
+      </div>
+      <Field
+        label="Ligne sous l'intitulé"
+        cv
+        help="L'entreprise en une phrase : taille, secteur, produits, chiffres. Jamais le type de contrat."
       >
-        + Ajouter {body.entryKind === "experience" ? "une expérience" : "un projet"}
+        <textarea
+          rows={1}
+          className={`${textareaClass} py-1`}
+          value={e.context}
+          onChange={(ev) => set({ context: ev.target.value })}
+        />
+      </Field>
+      <div className="space-y-1.5">
+        <span className="flex items-center gap-1.5 text-xs font-medium text-ink-2">
+          Réalisations
+          <span className="font-normal text-ink-3">
+            · cochées : imprimées sur le CV, dans cet ordre ; décochées : lues par l'IA seulement
+          </span>
+        </span>
+        <CvLinesEditor
+          lines={e.achievements}
+          onChange={(achievements) => set({ achievements })}
+          addLabel="Ajouter une réalisation"
+          placeholder="Une réalisation concrète, une phrase"
+        />
+      </div>
+      <Field
+        label="Stack"
+        help="Pastille pleine : sur le CV ; en pointillés : lue par l'IA seulement. Clique pour basculer."
+      >
+        <ChipsInput
+          items={e.stack}
+          make={(name) => ({ name, onCv: true })}
+          placeholder="Ajouter une techno…"
+          onChange={(stack) => set({ stack })}
+        />
+      </Field>
+      <Field
+        label="Notes"
+        cv={false}
+        help="Contrat, équipe, détails : tout ce que l'IA doit savoir sans que ce soit imprimé."
+      >
+        <textarea
+          className={`${textareaClass} min-h-16`}
+          value={e.notes}
+          onChange={(ev) => set({ notes: ev.target.value })}
+        />
+      </Field>
+    </Card>
+  );
+}
+
+export function ExperiencesTab({ data, patch }: { data: ProfileData; patch: Patch }) {
+  const list = data.experiences;
+  const set = (experiences: Experience[]) => patch({ experiences });
+  return (
+    <div className="space-y-4">
+      <TabIntro>
+        Une fiche par poste, de la plus récente à la plus ancienne. L'intitulé, les dates, la ligne de
+        contexte et les réalisations cochées sont imprimés tels quels.
+      </TabIntro>
+      {list.map((e, i) => (
+        <ExperienceCard
+          // biome-ignore lint/suspicious/noArrayIndexKey: fiches sans identifiant stable dans le fichier.
+          key={i}
+          e={e}
+          index={i}
+          count={list.length}
+          onChange={(next) => set(replaceAt(list, i, next))}
+          onMove={(d) => set(move(list, i, d))}
+          onRemove={() => {
+            if (confirmRemove(`l'expérience « ${e.company || "sans nom"} »`)) set(removeAt(list, i));
+          }}
+        />
+      ))}
+      <button type="button" className={addButtonClass} onClick={() => set([emptyExperience(), ...list])}>
+        + Ajouter une expérience (en haut)
       </button>
     </div>
   );
 }
 
-/** Domaine d'une compétence : un existant, proposé pendant la frappe, ou un nouveau. */
-function DomainInput({
-  value,
-  domains,
-  onChange,
-}: {
-  value: string;
-  domains: string[];
-  onChange: (v: string) => void;
-}) {
+// ---------------------------------------------------------------------------------------------
+// Projets
+
+const emptyProject = (): Project => ({
+  name: "",
+  year: "",
+  url: "",
+  onCv: true,
+  description: "",
+  notes: "",
+  stack: [],
+});
+
+export function ProjectsTab({ data, patch }: { data: ProfileData; patch: Patch }) {
+  const list = data.projects;
+  const set = (projects: Project[]) => patch({ projects });
   return (
-    <Autocomplete.Root items={domains} value={value} onValueChange={(v) => onChange(v)} openOnInputClick>
-      <Autocomplete.Input aria-label="Domaine" className={smallInput} />
-      <Autocomplete.Portal>
-        <Autocomplete.Positioner sideOffset={4} className="z-50 outline-none">
-          <Autocomplete.Popup className="w-[var(--anchor-width)] min-w-40 rounded-md border border-line-strong bg-surface py-1 shadow-[0_8px_24px_rgb(0_0_0/0.18)]">
-            <Autocomplete.List className="max-h-64 overflow-y-auto">
-              {(domain: string) => (
-                <Autocomplete.Item
-                  key={domain}
-                  value={domain}
-                  className="cursor-pointer px-2.5 py-1.5 text-sm text-ink outline-none data-highlighted:bg-sel"
-                >
-                  {domain}
-                </Autocomplete.Item>
-              )}
-            </Autocomplete.List>
-          </Autocomplete.Popup>
-        </Autocomplete.Positioner>
-      </Autocomplete.Portal>
-    </Autocomplete.Root>
+    <div className="space-y-4">
+      <TabIntro>Les projets personnels, dans l'ordre où le CV les affiche (deux par ligne).</TabIntro>
+      {list.map((p, i) => {
+        const update = (change: Partial<Project>) => set(replaceAt(list, i, { ...p, ...change }));
+        return (
+          // biome-ignore lint/suspicious/noArrayIndexKey: fiches sans identifiant stable dans le fichier.
+          <Card key={i} dimmed={!p.onCv}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold">
+                {p.name || "Nouveau projet"}
+                {!p.onCv && (
+                  <span className="ml-2 text-xs font-normal text-ink-3">pas sur le CV, lu par l'IA</span>
+                )}
+              </h3>
+              <span className="flex items-center gap-3">
+                <OnCvSwitch checked={p.onCv} onChange={(onCv) => update({ onCv })} />
+                <RowActions
+                  index={i}
+                  count={list.length}
+                  label={p.name || "le projet"}
+                  onMove={(d) => set(move(list, i, d))}
+                  onRemove={() => {
+                    if (confirmRemove(`le projet « ${p.name || "sans nom"} »`)) set(removeAt(list, i));
+                  }}
+                />
+              </span>
+            </div>
+            <div className="grid gap-3 md:grid-cols-[1fr_7rem_1.4fr]">
+              <Field label="Nom" cv>
+                <input
+                  className={`${smallInput} font-medium`}
+                  value={p.name}
+                  onChange={(e) => update({ name: e.target.value })}
+                />
+              </Field>
+              <Field label="Année" cv>
+                <input
+                  className={smallInput}
+                  placeholder="2026"
+                  value={p.year}
+                  onChange={(e) => update({ year: e.target.value })}
+                />
+              </Field>
+              <Field label="Lien" cv>
+                <input
+                  className={smallInput}
+                  placeholder="https://…"
+                  value={p.url}
+                  onChange={(e) => update({ url: e.target.value.trim() })}
+                />
+              </Field>
+            </div>
+            <Field label="Description" cv help={`${p.description.length} caractères · environ 200 au plus`}>
+              <textarea
+                className={`${textareaClass} py-1`}
+                rows={2}
+                value={p.description}
+                onChange={(e) => update({ description: e.target.value })}
+              />
+            </Field>
+            <Field label="Stack" help="Pastille pleine : sur le CV ; en pointillés : IA seulement.">
+              <ChipsInput
+                items={p.stack}
+                make={(name) => ({ name, onCv: true })}
+                placeholder="Ajouter une techno…"
+                onChange={(stack) => update({ stack })}
+              />
+            </Field>
+            <Field label="Détails" cv={false} help="Architecture, fonctionnalités, choix techniques.">
+              <textarea
+                className={`${textareaClass} min-h-16`}
+                value={p.notes}
+                onChange={(e) => update({ notes: e.target.value })}
+              />
+            </Field>
+          </Card>
+        );
+      })}
+      <button type="button" className={addButtonClass} onClick={() => set([...list, emptyProject()])}>
+        + Ajouter un projet
+      </button>
+    </div>
   );
 }
 
-function SkillsEditor({ rows, onChange }: { rows: SkillRow[]; onChange: (b: SectionBody) => void }) {
-  const set = (next: SkillRow[]) => onChange({ kind: "skills", rows: next });
-  const patch = (i: number, change: Partial<SkillRow>) =>
-    set(rows.map((r, j) => (j === i ? { ...r, ...change } : r)));
-  const domains = [...new Set(rows.map((r) => r.domain.trim()).filter(Boolean))];
+// ---------------------------------------------------------------------------------------------
+// Formation et centres d'intérêt
+
+export function EducationTab({ data, patch }: { data: ProfileData; patch: Patch }) {
+  const list = data.education;
+  const set = (education: Education[]) => patch({ education });
   return (
-    <div className="overflow-x-auto p-4">
-      <table className="w-full min-w-[58rem] border-separate border-spacing-y-1 text-sm">
-        <thead>
-          <tr className="text-left text-[0.6875rem] tracking-wide text-ink-3 uppercase">
-            <th className="w-36 pb-1 font-medium">Domaine</th>
-            <th className="pb-1 font-medium">Compétence</th>
-            <th className="w-[18rem] pb-1 font-medium">Niveau de preuve</th>
-            <th className="w-44 pb-1 font-medium">Précision</th>
-            <th className="w-20" />
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => {
-            const sameDomain = i > 0 && rows[i - 1]?.domain === row.domain;
-            return (
+    <div className="space-y-6">
+      <div className="space-y-3">
+        <TabIntro>
+          Diplômes et formations, du plus récent au plus ancien. Les langues viennent de l'onglet Identité.
+        </TabIntro>
+        {list.map((e, i) => {
+          const update = (change: Partial<Education>) => set(replaceAt(list, i, { ...e, ...change }));
+          return (
+            <div
               // biome-ignore lint/suspicious/noArrayIndexKey: lignes sans identifiant stable dans le fichier.
-              <tr key={i} className={sameDomain ? "" : "[&>td]:border-t [&>td]:border-line [&>td]:pt-2"}>
-                <td
-                  className={`pr-2 align-top ${sameDomain ? "opacity-50 focus-within:opacity-100 hover:opacity-100" : ""}`}
-                >
-                  <DomainInput
-                    value={row.domain}
-                    domains={domains}
-                    onChange={(domain) => patch(i, { domain })}
-                  />
-                </td>
-                <td className="pr-2 align-top">
-                  <input
-                    aria-label="Compétence"
-                    className={smallInput}
-                    value={row.skill}
-                    onChange={(e) => patch(i, { skill: e.target.value })}
-                  />
-                </td>
-                <td className="pr-2 align-top">
-                  <fieldset className="m-0 flex gap-1 border-0 p-0" aria-label="Niveau de preuve">
-                    {PROOF_LEVELS.map((level) => {
-                      const on = row.levels.includes(level);
-                      return (
-                        <label
-                          key={level}
-                          className={`cursor-pointer rounded-full border px-2 py-0.5 text-xs font-medium transition-colors ${
-                            on
-                              ? level === "production"
-                                ? "border-good/50 bg-good-bg text-good"
-                                : "border-accent/50 bg-sel text-accent"
-                              : "border-line-strong text-ink-3 hover:text-ink"
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            className="sr-only"
-                            checked={on}
-                            onChange={(e) =>
-                              patch(i, {
-                                levels: e.target.checked
-                                  ? [...row.levels, level]
-                                  : row.levels.filter((l) => l !== level),
-                              })
-                            }
-                          />
-                          {proofLevelLabel[level]}
-                        </label>
-                      );
-                    })}
-                  </fieldset>
-                  {row.levels.length === 0 && (
-                    <p className="mt-0.5 text-xs text-bad">Choisis au moins un niveau</p>
-                  )}
-                </td>
-                <td className="pr-2 align-top">
-                  <input
-                    aria-label="Précision"
-                    className={smallInput}
-                    placeholder="—"
-                    value={row.precision}
-                    onChange={(e) => patch(i, { precision: e.target.value })}
-                  />
-                </td>
-                <td className="align-top">
-                  <RowActions
-                    index={i}
-                    count={rows.length}
-                    label={row.skill || "la compétence"}
-                    onMove={(d) => set(move(rows, i, d))}
-                    onRemove={() => set(rows.filter((_, j) => j !== i))}
-                  />
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+              key={i}
+              className={`grid items-start gap-2 rounded-lg border p-3 md:grid-cols-[5.5rem_1.6fr_1fr_auto] ${
+                e.onCv ? "border-line bg-surface" : "border-dashed border-line-strong bg-canvas/40"
+              }`}
+            >
+              <Field label="Année" cv>
+                <input
+                  className={smallInput}
+                  value={e.year}
+                  onChange={(ev) => update({ year: ev.target.value })}
+                />
+              </Field>
+              <Field label="Intitulé" cv>
+                <input
+                  className={`${smallInput} font-medium`}
+                  value={e.title}
+                  onChange={(ev) => update({ title: ev.target.value })}
+                />
+              </Field>
+              <Field label="École" cv>
+                <input
+                  className={smallInput}
+                  value={e.school}
+                  onChange={(ev) => update({ school: ev.target.value })}
+                />
+              </Field>
+              <span className="flex items-center gap-2 pt-6">
+                <OnCvSwitch checked={e.onCv} onChange={(onCv) => update({ onCv })} label="CV" />
+                <RowActions
+                  index={i}
+                  count={list.length}
+                  label={e.title || "la formation"}
+                  onMove={(d) => set(move(list, i, d))}
+                  onRemove={() => {
+                    if (confirmRemove(`« ${e.title || "cette formation"} »`)) set(removeAt(list, i));
+                  }}
+                />
+              </span>
+              <Field label="Précisions" cv={false} className="md:col-span-4">
+                <input
+                  className={smallInput}
+                  value={e.notes}
+                  onChange={(ev) => update({ notes: ev.target.value })}
+                />
+              </Field>
+            </div>
+          );
+        })}
+        <button
+          type="button"
+          className={addButtonClass}
+          onClick={() => set([{ year: "", title: "", school: "", notes: "", onCv: true }, ...list])}
+        >
+          + Ajouter une formation (en haut)
+        </button>
+      </div>
+
+      <div className="space-y-2">
+        <h3 className="text-sm font-semibold">Centres d'intérêt</h3>
+        <p className="text-xs text-ink-3">Cochés : imprimés sur le CV. Courts, et qui rendent mémorable.</p>
+        <CvLinesEditor
+          lines={data.interests}
+          onChange={(interests) => patch({ interests })}
+          addLabel="Ajouter un centre d'intérêt"
+          placeholder="Échecs (Elo ~1400)"
+        />
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Compétences (tableau lu par l'IA)
+
+export function SkillsTab({ data, patch }: { data: ProfileData; patch: Patch }) {
+  const rows = data.skills;
+  const set = (skills: Skill[]) => patch({ skills });
+  const update = (i: number, change: Partial<Skill>) => {
+    const row = rows[i];
+    if (row) set(replaceAt(rows, i, { ...row, ...change }));
+  };
+  const categories = [...new Set(rows.map((r) => r.category.trim()).filter(Boolean))];
+  return (
+    <div className="space-y-3">
+      <TabIntro>
+        Tout ce que tu sais faire, avec le niveau de preuve : il borne ce que le scoring et les lettres
+        peuvent revendiquer. Ce tableau n'est pas imprimé (les pastilles du CV sont dans l'onglet « CV »).
+      </TabIntro>
+      <datalist id="skill-categories">
+        {categories.map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[52rem] border-separate border-spacing-y-1 text-sm">
+          <thead>
+            <tr className="text-left text-[0.6875rem] tracking-wide text-ink-3 uppercase">
+              <th className="w-36 pb-1 font-medium">Domaine</th>
+              <th className="pb-1 font-medium">Compétence</th>
+              <th className="w-[17rem] pb-1 font-medium">Niveau de preuve</th>
+              <th className="w-44 pb-1 font-medium">Précision</th>
+              <th className="w-20" />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, i) => {
+              const sameDomain = i > 0 && rows[i - 1]?.category === row.category;
+              return (
+                // biome-ignore lint/suspicious/noArrayIndexKey: lignes sans identifiant stable dans le fichier.
+                <tr key={i} className={sameDomain ? "" : "[&>td]:border-t [&>td]:border-line [&>td]:pt-2"}>
+                  <td
+                    className={`pr-2 align-top ${sameDomain ? "opacity-50 focus-within:opacity-100 hover:opacity-100" : ""}`}
+                  >
+                    <input
+                      aria-label="Domaine"
+                      list="skill-categories"
+                      className={smallInput}
+                      value={row.category}
+                      onChange={(e) => update(i, { category: e.target.value })}
+                    />
+                  </td>
+                  <td className="pr-2 align-top">
+                    <input
+                      aria-label="Compétence"
+                      className={smallInput}
+                      value={row.name}
+                      onChange={(e) => update(i, { name: e.target.value })}
+                    />
+                  </td>
+                  <td className="pr-2 align-top">
+                    <fieldset className="m-0 flex gap-1 border-0 p-0" aria-label="Niveau de preuve">
+                      {PROOF_LEVELS.map((level) => {
+                        const on = row.levels.includes(level);
+                        return (
+                          <label
+                            key={level}
+                            className={`cursor-pointer rounded-full border px-2 py-0.5 text-xs font-medium transition-colors ${
+                              on
+                                ? level === "production"
+                                  ? "border-good/50 bg-good-bg text-good"
+                                  : "border-accent/50 bg-sel text-accent"
+                                : "border-line-strong text-ink-3 hover:text-ink"
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              className="sr-only"
+                              checked={on}
+                              onChange={(e) =>
+                                update(i, {
+                                  levels: e.target.checked
+                                    ? PROOF_LEVELS.filter((l) => l === level || row.levels.includes(l))
+                                    : row.levels.filter((l) => l !== level),
+                                })
+                              }
+                            />
+                            {proofLevelLabel[level]}
+                          </label>
+                        );
+                      })}
+                    </fieldset>
+                    {row.levels.length === 0 && (
+                      <p className="mt-0.5 text-xs text-bad">Choisis au moins un niveau</p>
+                    )}
+                  </td>
+                  <td className="pr-2 align-top">
+                    <input
+                      aria-label="Précision"
+                      className={smallInput}
+                      placeholder="—"
+                      value={row.precision}
+                      onChange={(e) => update(i, { precision: e.target.value })}
+                    />
+                  </td>
+                  <td className="align-top">
+                    <RowActions
+                      index={i}
+                      count={rows.length}
+                      label={row.name || "la compétence"}
+                      onMove={(d) => set(move(rows, i, d))}
+                      onRemove={() => set(removeAt(rows, i))}
+                    />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
       <button
         type="button"
-        className="mt-2 cursor-pointer rounded-md px-2 py-1 text-sm text-accent hover:bg-sel"
+        className={addButtonClass}
         onClick={() =>
-          set([...rows, { domain: rows.at(-1)?.domain ?? "", skill: "", levels: ["perso"], precision: "" }])
+          set([
+            ...rows,
+            { category: rows.at(-1)?.category ?? "", name: "", levels: ["perso"], precision: "" },
+          ])
         }
       >
         + Ajouter une compétence
@@ -378,69 +642,67 @@ function SkillsEditor({ rows, onChange }: { rows: SkillRow[]; onChange: (b: Sect
   );
 }
 
-function TimelineEditor({ items, onChange }: { items: TimelineItem[]; onChange: (b: SectionBody) => void }) {
-  const set = (next: TimelineItem[]) => onChange({ kind: "timeline", items: next });
-  const patch = (i: number, change: Partial<TimelineItem>) =>
-    set(items.map((it, j) => (j === i ? { ...it, ...change } : it)));
+// ---------------------------------------------------------------------------------------------
+// Pour l'IA
+
+function Block({ title, help, children }: { title: string; help: string; children: ReactNode }) {
   return (
-    <div className="space-y-1.5 p-4">
-      {items.map((item, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: lignes sans identifiant stable dans le fichier.
-        <div key={i} className="flex items-start gap-2">
-          <input
-            aria-label="Période"
-            className={`${smallInput} w-32! shrink-0 font-semibold`}
-            placeholder="Année"
-            value={item.period}
-            onChange={(e) => patch(i, { period: e.target.value })}
-          />
-          <textarea
-            aria-label="Formation"
-            rows={1}
-            className={`${proseClass} min-w-0 flex-1 py-1`}
-            value={item.text}
-            onChange={(e) => patch(i, { text: e.target.value.replace(/\n/g, " ") })}
-          />
-          <RowActions
-            index={i}
-            count={items.length}
-            label={item.period || "la ligne"}
-            onMove={(d) => set(move(items, i, d))}
-            onRemove={() => set(items.filter((_, j) => j !== i))}
-          />
-        </div>
-      ))}
-      <button
-        type="button"
-        className="cursor-pointer rounded-md px-2 py-1 text-sm text-accent hover:bg-sel"
-        onClick={() => set([{ period: "", text: "" }, ...items])}
-      >
-        + Ajouter une formation
-      </button>
-    </div>
+    <section className="space-y-2">
+      <div>
+        <h3 className="text-sm font-semibold">{title}</h3>
+        <p className="text-xs text-ink-3">{help}</p>
+      </div>
+      {children}
+    </section>
   );
 }
 
-/** Éditeur du corps d'une section, selon sa forme. */
-export function SectionBodyEditor({
-  title,
-  body,
-  onChange,
-}: {
-  title: string;
-  body: SectionBody;
-  onChange: (b: SectionBody) => void;
-}) {
-  if (body.kind === "entries") return <EntriesEditor body={body} onChange={onChange} />;
-  if (body.kind === "skills") return <SkillsEditor rows={body.rows} onChange={onChange} />;
-  if (body.kind === "timeline") return <TimelineEditor items={body.items} onChange={onChange} />;
+export function AiTab({ data, patch }: { data: ProfileData; patch: Patch }) {
   return (
-    <textarea
-      lang="fr"
-      aria-label={`Contenu de la section ${title}`}
-      className={`${autoGrowClass} block min-h-24 w-full rounded-b-lg bg-transparent px-4 py-3 leading-relaxed text-ink outline-none`}
-      value={body.text}
-      onChange={(e) => onChange({ kind: "text", text: e.target.value })}
-    />
+    <div className="space-y-6">
+      <TabIntro>
+        Rien de cet onglet n'est imprimé. Le scoring, les lettres de motivation et les messages s'en servent,
+        avec tout le reste du Profil.
+      </TabIntro>
+      <Block title="Ce que je cherche" help="Contrat, remote, poste, disponibilité, salaire.">
+        <LinesEditor
+          lines={data.search}
+          onChange={(search) => patch({ search })}
+          addLabel="Ajouter une condition"
+        />
+      </Block>
+      <Block title="Synthèse" help="Tes arguments les plus forts, un par ligne. **gras** accepté.">
+        <LinesEditor
+          lines={data.highlights}
+          onChange={(highlights) => patch({ highlights })}
+          addLabel="Ajouter un argument"
+        />
+      </Block>
+      <Block title="Parcours et reconversion" help="L'histoire derrière le CV, pour les lettres.">
+        <textarea
+          className={`${textareaClass} min-h-24`}
+          value={data.story}
+          onChange={(e) => patch({ story: e.target.value })}
+        />
+      </Block>
+      <Block title="Qualités" help="Une phrase.">
+        <textarea
+          className={`${textareaClass} py-1`}
+          rows={1}
+          value={data.qualities}
+          onChange={(e) => patch({ qualities: e.target.value })}
+        />
+      </Block>
+      <Block
+        title="Consignes pour les générateurs"
+        help="Règles que l'IA applique avant tout le reste : ce qu'il ne faut jamais écrire, comment présenter un poste…"
+      >
+        <LinesEditor
+          lines={data.rules}
+          onChange={(rules) => patch({ rules })}
+          addLabel="Ajouter une consigne"
+        />
+      </Block>
+    </div>
   );
 }

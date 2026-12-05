@@ -49,7 +49,8 @@ Au quotidien : `docker compose up -d` puis `pnpm start:all` (build + web + worke
 
 ## Personnalisation
 
-- `profile/cv.md` : CV injecté dans les prompts.
+- `profile/profile.json` : le Profil, d'où sortent le CV (sans LLM) et le texte lu par les LLM ; modifiable depuis `/admin/profile`.
+- `profile/cv-translations.en.json` : traductions figées du CV anglais.
 - `profile/criteria.json` : critères du filtre (regex), relus à chaud.
 - `profile/boards.json` : registre de départ. Ensuite, ajouter des entreprises depuis `/sources` en collant l'URL de leur page carrières.
 - `packages/core/prompts/*.vN.md` : prompts versionnés (ne jamais modifier une version utilisée).

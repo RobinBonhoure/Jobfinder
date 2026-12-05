@@ -1,4 +1,3 @@
 export * from "./cover-letter";
-export * from "./general-cv";
+export * from "./cv-translation";
 export * from "./service";
-export * from "./tailored-cv";

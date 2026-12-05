@@ -5,7 +5,7 @@ Outil personnel de recherche d'un CDI de développeur front-end ou fullstack Typ
 ## Candidat
 
 **Profil** :
-Le parcours complet et vérifié de Robin (expériences, projets, compétences, histoires, consignes). C'est la seule source de vérité pour tout document de candidature.
+Le parcours complet et vérifié de Robin (expériences, projets, compétences, histoires, consignes), dans `profile/profile.json`. C'est la seule source de vérité pour tout document de candidature : le CV en est imprimé tel quel, les LLM en lisent la totalité.
 _Avoid_: CV maître, CV complet
 
 **Identité** :
@@ -16,13 +16,13 @@ _Avoid_: coordonnées, infos perso
 Le degré de pratique réel d'une compétence dans le Profil : production, projet perso, formation ou notions. Une compétence peut en cumuler plusieurs (« production, perso ») et porter une précision libre (« quelques tests de composants », « ne plus mettre en avant »). Un stage ou un outil seulement essayé relève de « notions », la précision disant lequel. Il borne ce qu'un document de candidature peut revendiquer.
 _Avoid_: niveau, maîtrise
 
-**CV ciblé** :
-Un CV court rédigé pour une offre précise à partir du Profil. C'est un document produit, jamais une source.
-_Avoid_: CV adapté, CV personnalisé
+**CV** :
+Le CV de deux pages construit tel quel à partir du Profil, sans LLM : seuls les éléments cochés « sur le CV » y figurent. Le même pour toutes les offres, en français ou en anglais. C'est un document produit, jamais une source (ADR-012).
+_Avoid_: CV général, CV ciblé, CV standard
 
-**CV général** :
-Un CV d'une page rédigé à partir du Profil, sans offre précise, en français ou en anglais. Comme le CV ciblé, c'est un document produit, jamais une source : il se régénère quand le Profil change.
-_Avoid_: CV standard, CV de base, CV générique
+**Traduction figée** :
+La traduction anglaise d'un texte du CV, faite une fois (par le LLM ou à la main) puis gardée telle quelle dans `profile/cv-translations.en.json`. Elle ne change que si Robin la modifie, ou disparaît si le texte français change.
+_Avoid_: traduction automatique
 
 **Lettre de motivation** :
 Une lettre rédigée pour une offre précise à partir du Profil et du texte de l'offre.

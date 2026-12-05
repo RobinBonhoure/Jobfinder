@@ -1,6 +1,6 @@
 # ADR-009 — Profil, Identité et Critères de filtrage : des fichiers que l'app modifie
 
-**Statut** : accepté — 2026-11-20 (choix de Robin).
+**Statut** : accepté — 2026-11-20 (choix de Robin). `profile/cv.md` remplacé par `profile/profile.json` : voir ADR-012.
 
 ## Contexte
 

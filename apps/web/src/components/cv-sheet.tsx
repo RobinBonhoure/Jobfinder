@@ -2,10 +2,10 @@ import { type CvContent, cvHeadings, type Identity } from "@jobhunt/core/domain"
 import type { ReactNode } from "react";
 
 /*
- * Gabarit A4 commun au CV ciblé et au CV général, sur deux pages au plus. Couleurs fixes (papier blanc,
+ * Gabarit A4 du CV (page d'impression et aperçu de l'admin), sur deux pages au plus. Couleurs fixes (papier blanc,
  * même en thème sombre). Le texte reste du vrai texte dans l'ordre de lecture (lisible par les ATS) :
  * en-tête, synthèse, compétences (lues en premier), expérience, projets, formation.
- * Le texte est modifiable avant impression ; les retouches ne sont pas enregistrées (une correction
+ * Sur la page d'impression, le texte est modifiable ; les retouches ne sont pas enregistrées (une correction
  * durable va dans le Profil).
  */
 
@@ -66,11 +66,14 @@ export function CvSheet({
   cv,
   identity,
   photo,
+  editable = true,
 }: {
   cv: CvContent;
   identity: Identity;
   /** Data URI de profile/photo.* (voir loadCvPhoto), null sans photo. */
   photo: string | null;
+  /** Retouche à la main avant impression (pas dans l'aperçu de l'admin). */
+  editable?: boolean;
 }) {
   const h = cvHeadings[cv.language];
   const contacts: Array<{ icon: keyof typeof ICONS; label: string; href?: string }> = [
@@ -83,7 +86,7 @@ export function CvSheet({
   return (
     <article
       lang={cv.language}
-      contentEditable
+      contentEditable={editable}
       suppressContentEditableWarning
       className="cv-sheet mx-auto flex min-h-[297mm] w-[210mm] flex-col bg-white font-sans text-[9.3pt] leading-[1.45] text-[#1d2433] shadow-lg outline-none print:min-h-0 print:shadow-none"
     >

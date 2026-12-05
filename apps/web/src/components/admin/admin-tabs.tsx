@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/admin/identity", label: "Identité" },
   { href: "/admin/profile", label: "Profil" },
-  { href: "/admin/cvs", label: "CV généraux" },
+  { href: "/admin/cvs", label: "CV et traduction" },
+  { href: "/admin/identity", label: "Identité" },
   { href: "/admin/criteria", label: "Critères" },
 ] as const;
 

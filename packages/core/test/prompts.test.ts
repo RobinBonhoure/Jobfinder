@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { parseStoredTailoredCv } from "../src/domain/cv";
 import {
   COVER_LETTER_PROMPT_VERSION,
+  CV_TRANSLATION_PROMPT_VERSION,
   EXTRACTION_PROMPT_VERSION,
-  GENERAL_CV_PROMPT_VERSION,
   OUTREACH_PROMPT_VERSION,
   PROMPT_VERSION,
-  TAILORED_CV_PROMPT_VERSION,
 } from "../src/scoring/config";
 import { loadPrompt, render } from "../src/scoring/prompt";
 
@@ -15,11 +13,9 @@ const VERSIONS = [
   EXTRACTION_PROMPT_VERSION,
   OUTREACH_PROMPT_VERSION,
   COVER_LETTER_PROMPT_VERSION,
-  TAILORED_CV_PROMPT_VERSION,
-  GENERAL_CV_PROMPT_VERSION,
 ];
 
-/** Variables d'offre fournies par loadOfferForWriting (lettre et CV ciblé). */
+/** Variables d'offre fournies par loadOfferForWriting (lettre de motivation). */
 const OFFER_VARS = {
   title: "Développeur front-end React",
   company: "Acme",
@@ -35,8 +31,7 @@ const OFFER_VARS = {
 /** Variables passées par le code appelant : `render` jette si le prompt en attend une autre. */
 const VARS: Record<string, Record<string, string>> = {
   [COVER_LETTER_PROMPT_VERSION]: { CV: "cv", SIGNATURE: "signature", ...OFFER_VARS },
-  [TAILORED_CV_PROMPT_VERSION]: { CV: "cv", ...OFFER_VARS },
-  [GENERAL_CV_PROMPT_VERSION]: { CV: "cv", language: "français (fr)" },
+  [CV_TRANSLATION_PROMPT_VERSION]: { texts: "1. texte" },
 };
 
 describe("prompts", () => {
@@ -55,38 +50,5 @@ describe("prompts", () => {
 
   it("une variable manquante est une erreur", () => {
     expect(() => render("{{absente}}", {})).toThrow(/absente/);
-  });
-});
-
-describe("CV ciblé stocké", () => {
-  const cv = {
-    language: "fr",
-    headline: "Développeur front-end React / Next.js",
-    summary: "Résumé.",
-    experiences: [
-      {
-        title: "Dev",
-        company: "Acme",
-        period: "2024 – aujourd'hui",
-        context: null,
-        bullets: ["a"],
-        stack: ["React"],
-      },
-    ],
-    projects: [],
-    skills: [{ category: "Front", items: ["React"] }],
-    education: [],
-    languages: ["Français"],
-    interests: [],
-    gaps: [],
-  };
-
-  it("relit un CV valide", () => {
-    expect(parseStoredTailoredCv(cv)?.headline).toBe(cv.headline);
-  });
-
-  it("ignore un CV absent ou d'un ancien format", () => {
-    expect(parseStoredTailoredCv(null)).toBeNull();
-    expect(parseStoredTailoredCv({ ...cv, language: "de" })).toBeNull();
   });
 });

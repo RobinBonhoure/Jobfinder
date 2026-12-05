@@ -3,18 +3,28 @@ import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from "n
 import { DomainError } from "./domain/action-result";
 import {
   CriteriaDocument,
-  composeProfileText,
   type FilterCriteria,
   type Identity,
   IdentitySchema,
   invalidEntries,
 } from "./domain/profile";
+import {
+  type CvTranslations,
+  CvTranslationsSchema,
+  cleanProfileData,
+  composeProfileText,
+  cvTexts,
+  type ProfileData,
+  ProfileDataSchema,
+  pruneCvTranslations,
+} from "./domain/profile-data";
 import { formatJson } from "./json";
 import { profilePath } from "./paths";
 
 // Fichiers de profile/ : sources versionnées, relues à chaud et modifiables depuis l'app (ADR-009).
 
-export { composeProfileText, FilterCriteria } from "./domain/profile";
+export { FilterCriteria } from "./domain/profile";
+export { composeProfileText } from "./domain/profile-data";
 
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
 
@@ -58,8 +68,6 @@ function writeProfileFile(name: string, content: string, expectedHash: string): 
   return sha256(content);
 }
 
-const normalizeText = (text: string) => `${text.replace(/\r\n?/g, "\n").trim()}\n`;
-
 // ---------------------------------------------------------------------------------------------
 // Identité
 
@@ -93,22 +101,21 @@ export function loadCvPhoto(): string | null {
 // ---------------------------------------------------------------------------------------------
 // Profil
 
-/** Texte de profile/cv.md tel qu'il est édité (sans l'Identité). */
-export function loadProfileSource(): ProfileFile<string> {
-  return readProfileFile("cv.md", (raw) => raw);
+/** Le Profil structuré (profile/profile.json, ADR-012), sans l'Identité. */
+export function loadProfileData(): ProfileFile<ProfileData> {
+  return readProfileFile("profile.json", (raw) => ProfileDataSchema.parse(JSON.parse(raw)));
 }
 
-export function saveProfileSource(text: string, expectedHash: string): string {
-  if (text.trim().length < 200)
-    throw new DomainError("VALIDATION", "Profil vide ou presque : rien n'est enregistré");
-  return writeProfileFile("cv.md", normalizeText(text), expectedHash);
+export function saveProfileData(profile: ProfileData, expectedHash: string): string {
+  const data = ProfileDataSchema.parse(cleanProfileData(profile));
+  return writeProfileFile("profile.json", formatJson(data), expectedHash);
 }
 
 let composed: { key: string; text: string; hash: string } | undefined;
 
 function composeProfile(): { text: string; hash: string } {
   const identity = loadIdentity();
-  const source = loadProfileSource();
+  const source = loadProfileData();
   const key = `${identity.hash}:${source.hash}`;
   if (composed?.key !== key) {
     const text = composeProfileText(identity.value, source.value);
@@ -117,7 +124,7 @@ function composeProfile(): { text: string; hash: string } {
   return composed;
 }
 
-/** Le Profil complet transmis aux LLM : Identité (identity.json) et profile/cv.md. */
+/** Le Profil complet transmis aux LLM : Identité (identity.json) et profile/profile.json. */
 export function loadCv(): string {
   return composeProfile().text;
 }
@@ -125,6 +132,24 @@ export function loadCv(): string {
 /** Empreinte du Profil : fait partie de la clé de cache du scoring (modifier le Profil fait re-scorer). */
 export function profileHash(): string {
   return composeProfile().hash;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Traductions figées du CV anglais
+
+const TRANSLATIONS_FILE = "cv-translations.en.json";
+
+/** Traductions figées (texte français → anglais) ; fichier absent = aucune traduction. */
+export function loadCvTranslations(): ProfileFile<CvTranslations> {
+  if (!existsSync(profilePath(TRANSLATIONS_FILE)))
+    writeFileSync(profilePath(TRANSLATIONS_FILE), "{}\n", "utf8");
+  return readProfileFile(TRANSLATIONS_FILE, (raw) => CvTranslationsSchema.parse(JSON.parse(raw)));
+}
+
+/** Écrit les traductions des textes actuels du CV, dans leur ordre ; les traductions périmées disparaissent. */
+export function saveCvTranslations(translations: CvTranslations, expectedHash: string): string {
+  const kept = pruneCvTranslations(translations, cvTexts(loadProfileData().value, getIdentity()));
+  return writeProfileFile(TRANSLATIONS_FILE, formatJson(kept), expectedHash);
 }
 
 // ---------------------------------------------------------------------------------------------

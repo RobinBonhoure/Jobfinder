@@ -29,6 +29,13 @@
       "when": 1795171209051,
       "tag": "0003_general_cvs",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796472154036,
+      "tag": "0004_drop_generated_cvs",
+      "breakpoints": true
     }
   ]
 }

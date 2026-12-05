@@ -1,7 +1,7 @@
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import { Toaster } from "@/components/admin/toaster";
 
-/** Admin : édition du Profil (Identité comprise), CV généraux et Critères de filtrage. */
+/** Admin : édition du Profil, CV et traductions, Identité et Critères de filtrage. */
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <Toaster>

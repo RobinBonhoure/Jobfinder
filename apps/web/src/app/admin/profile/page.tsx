@@ -1,17 +1,17 @@
-import { loadIdentity, loadProfileSource } from "@jobhunt/core/profile";
+import { getIdentity, loadCvPhoto, loadProfileData } from "@jobhunt/core/profile";
 import { countRescorableOffers } from "@jobhunt/core/scoring";
 import { ProfileEditor } from "@/components/admin/profile-editor";
 
-/** Le Profil (profile/cv.md) : source de vérité de tous les documents de candidature. */
+/** Le Profil (profile/profile.json) : source du CV et de tout ce que lit l'IA. */
 export default async function ProfilePage() {
-  const source = loadProfileSource();
-  const identity = loadIdentity();
+  const profile = loadProfileData();
   const rescoreCount = await countRescorableOffers();
   return (
     <ProfileEditor
-      initial={source.value}
-      hash={source.hash}
-      identity={identity.value}
+      initial={profile.value}
+      hash={profile.hash}
+      identity={getIdentity()}
+      photo={loadCvPhoto()}
       rescoreCount={rescoreCount}
     />
   );

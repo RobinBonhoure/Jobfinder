@@ -11,8 +11,8 @@ const MM_TO_PX = 96 / 25.4;
 const TWO_PAGES_PX = (297 * 2 - 36) * MM_TO_PX;
 
 /**
- * Signale une feuille de CV qui déborde de deux pages A4 : la longueur du texte produit par le LLM varie,
- * et les retouches à la main la font bouger. Suit la hauteur de `.cv-sheet` en continu.
+ * Signale une feuille de CV qui déborde de deux pages A4 (texte du Profil trop long, retouches à la main).
+ * Suit la hauteur de `.cv-sheet` en continu.
  */
 export function PageFitWarning() {
   const [over, setOver] = useState(false);
@@ -27,7 +27,7 @@ export function PageFitWarning() {
   }, []);
   if (!over) return null;
   return (
-    <Badge tone="bad" title="Raccourcis le texte directement sur la feuille, ou régénère le CV">
+    <Badge tone="bad" title="Raccourcis les textes du Profil, ou décoche des éléments « sur le CV »">
       Dépasse deux pages A4
     </Badge>
   );

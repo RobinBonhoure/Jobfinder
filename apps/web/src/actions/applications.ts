@@ -9,12 +9,7 @@ import {
   updateApplicationStatus,
 } from "@jobhunt/core/applications";
 import { type ActionResult, APPLICATION_STATUSES } from "@jobhunt/core/domain";
-import {
-  type CoverLetterResult,
-  generateCoverLetter,
-  generateTailoredCv,
-  saveCoverLetter,
-} from "@jobhunt/core/outreach";
+import { type CoverLetterResult, generateCoverLetter, saveCoverLetter } from "@jobhunt/core/outreach";
 import { z } from "zod";
 import { idSchema, parseForm, runAction } from "@/lib/action";
 
@@ -77,19 +72,6 @@ export async function saveCoverLetterAction(applicationId: string, subject: stri
       z.string().trim().min(50, "Lettre trop courte").max(20_000).parse(body),
     ),
   );
-}
-
-export async function generateTailoredCvAction(
-  clusterId: string,
-  extra?: string,
-): Promise<ActionResult<{ applicationId: string; gaps: string[]; message: string }>> {
-  return runAction(async () => {
-    const { applicationId, cv } = await generateTailoredCv(
-      idSchema.parse(clusterId),
-      z.string().trim().max(1000).optional().parse(extra),
-    );
-    return { applicationId, gaps: cv.gaps, message: "CV ciblé généré" };
-  });
 }
 
 const ExternalForm = z.object({

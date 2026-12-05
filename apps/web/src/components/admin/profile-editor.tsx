@@ -3,48 +3,39 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { Toast } from "@base-ui/react/toast";
 import {
+  buildCv,
+  cleanProfileData,
   composeProfileText,
   type Identity,
-  joinMarkdownSections,
-  parseSectionBody,
-  type SectionBody,
-  serializeSectionBody,
-  splitMarkdownSections,
+  type ProfileData,
+  ProfileDataSchema,
 } from "@jobhunt/core/domain";
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { saveProfileAction } from "@/actions/profile";
 import { useSave, useUnsavedChanges } from "@/lib/use-save";
+import { CvSheet } from "../cv-sheet";
 import { SaveBar } from "../form-kit";
-import { buttonClass, inputClass } from "../ui";
-import { proseClass, SectionBodyEditor } from "./profile-sections";
+import { PageFitWarning } from "../page-fit-warning";
+import { buttonClass } from "../ui";
+import { AiTab, CvHeaderTab, EducationTab, ExperiencesTab, ProjectsTab, SkillsTab } from "./profile-sections";
 
-// Profil (profile/cv.md) : sections structurées quand leur forme est reconnue, brouillon gardé dans le navigateur,
-// publication explicite (elle relance le scoring des offres ouvertes).
+// Le Profil (profile/profile.json) : un formulaire par onglet, l'aperçu du CV à côté, mis à jour à chaque
+// frappe. Un seul enregistrement explicite (il relance le scoring des offres ouvertes) ; le brouillon est
+// gardé dans le navigateur en attendant.
 
-type DraftSection = { id: number; title: string; body: SectionBody };
-type Draft =
-  | { mode: "sections"; preamble: string; sections: DraftSection[] }
-  | { mode: "markdown"; text: string };
+const TABS = [
+  { id: "cv", label: "CV", tab: CvHeaderTab },
+  { id: "experiences", label: "Expériences", tab: ExperiencesTab },
+  { id: "projects", label: "Projets", tab: ProjectsTab },
+  { id: "education", label: "Formation", tab: EducationTab },
+  { id: "skills", label: "Compétences (IA)", tab: SkillsTab },
+  { id: "ai", label: "Pour l'IA", tab: AiTab },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
 
-/** Identifiants des sections : leur position au découpage (identique côté serveur et navigateur). */
-const toSections = (text: string): Draft => {
-  const { preamble, sections } = splitMarkdownSections(text);
-  return {
-    mode: "sections",
-    preamble,
-    sections: sections.map((s, i) => ({ id: i, title: s.title, body: parseSectionBody(s.title, s.body) })),
-  };
-};
-const textOf = (d: Draft) =>
-  d.mode === "markdown"
-    ? d.text
-    : joinMarkdownSections({
-        preamble: d.preamble,
-        sections: d.sections.map((s) => ({ title: s.title, body: serializeSectionBody(s.body) })),
-      });
-
-const STORAGE_KEY = "jobhunt.profile-draft";
-type Stored = { baseHash: string; text: string };
+const STORAGE_KEY = "jobhunt.profile-draft.v2";
+type Stored = { baseHash: string; data: ProfileData };
 
 function readStored(): Stored | null {
   try {
@@ -63,74 +54,106 @@ function writeStored(value: Stored | null) {
   }
 }
 
-const SHAPE_HINT: Record<SectionBody["kind"], string | null> = {
-  entries: "fiches",
-  skills: "tableau",
-  timeline: "lignes",
-  text: null,
-};
+const same = (a: ProfileData, b: ProfileData) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Premier problème qui empêche d'enregistrer, en français, avec l'endroit où le corriger. */
+function firstIssue(data: ProfileData): string | null {
+  const res = ProfileDataSchema.safeParse(cleanProfileData(data));
+  if (res.success) return null;
+  const issue = res.error.issues[0];
+  if (!issue) return "Profil invalide";
+  const [section, index] = issue.path;
+  const where: Record<string, string> = {
+    headline: "CV",
+    summary: "CV",
+    cvSkills: "CV",
+    experiences: "Expériences",
+    projects: "Projets",
+    education: "Formation",
+    skills: "Compétences",
+  };
+  const label = typeof section === "string" ? (where[section] ?? "Pour l'IA") : "";
+  const n = typeof index === "number" ? ` n° ${index + 1}` : "";
+  return `${label}${n} : ${issue.message}`;
+}
+
+/** Feuille A4 réduite : la mise à l'échelle par transform ne change pas la hauteur mesurée de la feuille. */
+function ScaledPreview({ scale, children }: { scale: number; children: ReactNode }) {
+  const inner = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState(0);
+  useLayoutEffect(() => {
+    const el = inner.current;
+    if (!el) return;
+    const update = () => setHeight(el.scrollHeight * scale);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [scale]);
+  return (
+    <div className="overflow-hidden" style={{ width: `${210 * scale}mm`, height }}>
+      <div ref={inner} className="origin-top-left" style={{ transform: `scale(${scale})`, width: "210mm" }}>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 export function ProfileEditor({
   initial,
-  hash,
+  hash: initialHash,
   identity,
+  photo,
   rescoreCount,
 }: {
-  initial: string;
+  initial: ProfileData;
   hash: string;
   identity: Identity;
+  photo: string | null;
   rescoreCount: number;
 }) {
-  const [draft, setDraft] = useState<Draft>(() => toSections(initial));
+  const [base, setBase] = useState({ data: initial, hash: initialHash });
+  const [draft, setDraft] = useState<ProfileData>(initial);
+  const [tab, setTab] = useState<TabId>("cv");
   const [restored, setRestored] = useState<"same" | "stale" | null>(null);
-  const [staleText, setStaleText] = useState<string | null>(null);
+  const [stale, setStale] = useState<ProfileData | null>(null);
   const { pending, message, save } = useSave();
   const toasts = Toast.useToastManager();
   const scope = useRef<HTMLDivElement>(null);
 
-  const text = textOf(draft);
-  const dirty = text.trim() !== initial.trim();
+  const dirty = !same(draft, base.data);
+  const issue = dirty ? firstIssue(draft) : null;
+  const patch = (change: Partial<ProfileData>) => setDraft((d) => ({ ...d, ...change }));
 
-  // Brouillon : repris au chargement, gardé à chaque modification, effacé à la publication.
-  // Lecture au montage seulement : le brouillon stocké ne doit pas écraser une saisie en cours.
+  // Brouillon : repris au chargement, gardé à chaque modification, effacé à l'enregistrement.
   // biome-ignore lint/correctness/useExhaustiveDependencies: lecture initiale seulement.
   useEffect(() => {
     const stored = readStored();
-    if (!stored || stored.text.trim() === initial.trim()) return;
-    if (stored.baseHash === hash) {
-      setDraft(toSections(stored.text));
+    if (!stored || same(stored.data, initial)) return;
+    if (!ProfileDataSchema.partial().safeParse(stored.data).success) return writeStored(null);
+    if (stored.baseHash === initialHash) {
+      setDraft(stored.data);
       setRestored("same");
     } else {
-      setStaleText(stored.text);
+      setStale(stored.data);
       setRestored("stale");
     }
   }, []);
   useEffect(() => {
     if (restored === "stale") return;
-    writeStored(dirty ? { baseHash: hash, text } : null);
-  }, [text, dirty, hash, restored]);
-
-  // Sections modifiées depuis le chargement, repérées par leur titre.
-  const saved = new Map(splitMarkdownSections(initial).sections.map((s) => [s.title, s.body]));
-  const sectionText = (s: DraftSection) => serializeSectionBody(s.body);
-  const isChanged = (s: DraftSection) => saved.get(s.title.trim())?.trim() !== sectionText(s).trim();
-  const changedCount =
-    draft.mode === "sections"
-      ? draft.sections.filter(isChanged).length +
-        [...saved.keys()].filter((t) => !draft.sections.some((s) => s.title.trim() === t)).length
-      : 0;
-  const missingLevel =
-    draft.mode === "sections" &&
-    draft.sections.some(
-      (s) => s.body.kind === "skills" && s.body.rows.some((r) => r.skill.trim() && r.levels.length === 0),
-    );
+    writeStored(dirty ? { baseHash: base.hash, data: draft } : null);
+  }, [draft, dirty, base.hash, restored]);
 
   const publish = () => {
-    if (!dirty || pending || missingLevel) return;
+    if (!dirty || pending || issue) return;
+    const data = cleanProfileData(draft);
     save(async () => {
-      const res = await saveProfileAction(text, hash);
+      const res = await saveProfileAction(data, base.hash);
       if (res.ok) {
         writeStored(null);
+        setBase({ data, hash: res.data.hash });
+        setDraft(data);
+        setRestored(null);
         toasts.add({ title: res.data.message, description: res.data.detail, timeout: 8000 });
       }
       return res;
@@ -138,66 +161,34 @@ export function ProfileEditor({
   };
   useUnsavedChanges(scope, dirty, publish);
 
+  const { cv } = buildCv(draft, identity, "fr");
+  const Current = TABS.find((t) => t.id === tab)?.tab ?? CvHeaderTab;
   const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
-  const publishLabel = [
-    "Publier",
-    changedCount > 0
-      ? plural(changedCount, "section modifiée").replace(
-          "modifiée",
-          changedCount > 1 ? "modifiées" : "modifiée",
-        )
-      : null,
+  const saveLabel = [
+    "Enregistrer",
     rescoreCount > 0 ? `relance le scoring de ${plural(rescoreCount, "offre")}` : null,
   ]
     .filter(Boolean)
     .join(" · ");
 
-  const modeSwitch = (
-    <fieldset className="m-0 inline-flex rounded-md border border-line-strong p-0.5 text-xs">
-      <legend className="sr-only">Mode d'édition</legend>
-      {(
-        [
-          ["sections", "Sections"],
-          ["markdown", "Markdown"],
-        ] as const
-      ).map(([mode, label]) => (
-        <label
-          key={mode}
-          className={`cursor-pointer rounded px-2.5 py-1 font-medium ${
-            draft.mode === mode ? "bg-accent text-accent-ink" : "text-ink-2 hover:bg-surface-2"
-          }`}
-        >
-          <input
-            type="radio"
-            name="cv-mode"
-            className="sr-only"
-            checked={draft.mode === mode}
-            onChange={() => setDraft(mode === "markdown" ? { mode, text } : toSections(text))}
-          />
-          {label}
-        </label>
-      ))}
-    </fieldset>
-  );
-
-  const preview = (
+  const llmText = (
     <Dialog.Root>
-      <Dialog.Trigger className={buttonClass.secondary}>Ce que lit le LLM</Dialog.Trigger>
+      <Dialog.Trigger className={buttonClass.ghost}>Ce que lit l'IA</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/30 transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Popup className="fixed inset-y-0 right-0 z-50 flex w-[min(48rem,100vw)] flex-col border-l border-line-strong bg-surface shadow-[0_0_40px_rgb(0_0_0/0.3)] transition-transform data-ending-style:translate-x-full data-starting-style:translate-x-full">
           <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
             <div>
-              <Dialog.Title className="text-base font-semibold">Ce que lit le LLM</Dialog.Title>
+              <Dialog.Title className="text-base font-semibold">Ce que lit l'IA</Dialog.Title>
               <Dialog.Description className="mt-0.5 text-xs text-ink-3">
-                Le Profil tel qu'il sera envoyé au scoring et aux rédacteurs : l'Identité, puis cv.md
-                {dirty ? ", brouillon compris." : "."}
+                Le texte envoyé au scoring, aux lettres et aux messages : l'Identité puis tout le Profil, y
+                compris ce qui n'est pas sur le CV{dirty ? ", brouillon compris" : ""}.
               </Dialog.Description>
             </div>
             <Dialog.Close className={buttonClass.ghost}>Fermer</Dialog.Close>
           </header>
           <pre className="flex-1 overflow-y-auto px-5 py-4 font-mono text-[0.8125rem] leading-relaxed whitespace-pre-wrap text-ink">
-            {composeProfileText(identity, text)}
+            {composeProfileText(identity, cleanProfileData(draft))}
           </pre>
         </Dialog.Popup>
       </Dialog.Portal>
@@ -212,16 +203,16 @@ export function ProfileEditor({
     >
       <span>
         {restored === "same"
-          ? "Brouillon non publié repris."
-          : "Un brouillon non publié existe, mais cv.md a changé depuis (VS Code ?). Le reprendre écraserait ces changements à la publication."}
+          ? "Modifications non enregistrées reprises."
+          : "Des modifications non enregistrées existent, mais profile.json a changé depuis (VS Code ?). Les reprendre écraserait ces changements à l'enregistrement."}
       </span>
       <span className="flex gap-2">
-        {restored === "stale" && staleText && (
+        {restored === "stale" && stale && (
           <button
             type="button"
             className={buttonClass.secondary}
             onClick={() => {
-              setDraft(toSections(staleText));
+              setDraft(stale);
               setRestored("same");
             }}
           >
@@ -234,191 +225,76 @@ export function ProfileEditor({
           onClick={() => {
             if (
               restored === "same" &&
-              !window.confirm("Abandonner le brouillon et revenir au Profil publié ?")
+              !window.confirm("Abandonner ces modifications et revenir au Profil enregistré ?")
             )
               return;
             writeStored(null);
-            setDraft(toSections(initial));
+            setDraft(base.data);
             setRestored(null);
           }}
         >
-          Abandonner le brouillon
+          Abandonner
         </button>
       </span>
     </div>
   );
 
-  const saveBar = (
-    <SaveBar
-      sticky
-      label={publishLabel}
-      dirty={dirty}
-      pending={pending}
-      message={message}
-      blocker={missingLevel ? "Une compétence n'a aucun niveau de preuve" : null}
-      onSave={publish}
-    />
-  );
-
-  const toolbar = (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="text-xs text-ink-3">
-        Les modèles ne connaissent que ce qui est écrit ici. Les modifications restent un brouillon (gardé
-        dans ce navigateur) jusqu'à « Publier ».
-      </p>
-      {preview}
-    </div>
-  );
-
-  if (draft.mode === "markdown") {
-    return (
-      <div ref={scope} className="space-y-3">
-        {banner}
-        {toolbar}
-        {modeSwitch}
-        <textarea
-          lang="fr"
-          aria-label="Profil en Markdown"
-          className={`${inputClass} min-h-[60vh] resize-y font-mono text-[0.8125rem] leading-relaxed`}
-          value={draft.text}
-          onChange={(e) => setDraft({ mode: "markdown", text: e.target.value })}
-        />
-        {saveBar}
-      </div>
-    );
-  }
-
-  const { sections } = draft;
-  const setSections = (next: DraftSection[]) => setDraft({ ...draft, sections: next });
-  const patch = (id: number, change: Partial<DraftSection>) =>
-    setSections(sections.map((s) => (s.id === id ? { ...s, ...change } : s)));
-  const moveSection = (index: number, delta: -1 | 1) => {
-    const next = [...sections];
-    const [item] = next.splice(index, 1);
-    if (!item) return;
-    next.splice(index + delta, 0, item);
-    setSections(next);
-  };
-  const removeSection = (s: DraftSection) => {
-    if (
-      sectionText(s).trim() &&
-      !window.confirm(`Supprimer la section « ${s.title || "sans titre"} » et son contenu ?`)
-    )
-      return;
-    setSections(sections.filter((x) => x.id !== s.id));
-  };
-  const addSection = () => {
-    const id = Math.max(-1, ...sections.map((s) => s.id)) + 1;
-    setSections([...sections, { id, title: "", body: { kind: "text", text: "" } }]);
-    requestAnimationFrame(() => document.getElementById(`cv-section-${id}-title`)?.focus());
-  };
-  const goTo = (id: number) =>
-    document.getElementById(`cv-section-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-
   return (
     <div ref={scope} className="space-y-4">
       {banner}
-      {toolbar}
-      <div className="grid items-start gap-6 lg:grid-cols-[12rem_minmax(0,1fr)]">
-        <nav aria-label="Sections du Profil" className="space-y-2 lg:sticky lg:top-6">
-          {modeSwitch}
-          <ol className="space-y-0.5 text-sm">
-            {sections.map((s) => (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  className="flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1 text-left text-ink-2 hover:bg-surface-2 hover:text-ink"
-                  onClick={() => goTo(s.id)}
-                >
-                  <span className="min-w-0 flex-1 truncate">{s.title || "Sans titre"}</span>
-                  {isChanged(s) && (
-                    <span title="Modifiée" className="h-1.5 w-1.5 shrink-0 rounded-full bg-warn" />
-                  )}
-                </button>
-              </li>
-            ))}
-          </ol>
-          <button type="button" className={buttonClass.ghost} onClick={addSection}>
-            + Ajouter une section
-          </button>
-        </nav>
-
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0 space-y-4">
-          <div className="space-y-1">
-            <label htmlFor="cv-preamble" className="text-xs font-medium text-ink-2">
-              Préambule (avant la première section)
-            </label>
-            <textarea
-              id="cv-preamble"
-              lang="fr"
-              className={`${proseClass} min-h-16`}
-              value={draft.preamble}
-              onChange={(e) => setDraft({ ...draft, preamble: e.target.value })}
-            />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line">
+            <div role="tablist" aria-label="Parties du Profil" className="-mb-px flex flex-wrap gap-1">
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === t.id}
+                  className={`cursor-pointer border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+                    tab === t.id ? "border-accent text-ink" : "border-transparent text-ink-3 hover:text-ink"
+                  }`}
+                  onClick={() => setTab(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            {llmText}
           </div>
-
-          {sections.map((s, i) => (
-            <section
-              key={s.id}
-              id={`cv-section-${s.id}`}
-              className="scroll-mt-4 rounded-lg border border-line bg-surface focus-within:border-line-strong"
-            >
-              <header className="flex items-center gap-2 border-b border-line px-3 py-2">
-                <span aria-hidden className="font-mono text-ink-3">
-                  ##
-                </span>
-                <input
-                  id={`cv-section-${s.id}-title`}
-                  aria-label="Titre de la section"
-                  placeholder="Titre de la section"
-                  className="min-w-0 flex-1 rounded bg-transparent px-1 py-0.5 text-base font-semibold outline-none focus:bg-surface-2"
-                  value={s.title}
-                  onChange={(e) => patch(s.id, { title: e.target.value })}
-                />
-                {SHAPE_HINT[s.body.kind] && (
-                  <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[0.6875rem] text-ink-3">
-                    {SHAPE_HINT[s.body.kind]}
-                  </span>
-                )}
-                {isChanged(s) && <span className="text-xs text-warn">Modifiée</span>}
-                <span className="flex items-center">
-                  <button
-                    type="button"
-                    className={buttonClass.ghost}
-                    disabled={i === 0}
-                    aria-label="Monter la section"
-                    onClick={() => moveSection(i, -1)}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    className={buttonClass.ghost}
-                    disabled={i === sections.length - 1}
-                    aria-label="Descendre la section"
-                    onClick={() => moveSection(i, 1)}
-                  >
-                    ↓
-                  </button>
-                  <button
-                    type="button"
-                    className={`${buttonClass.ghost} hover:text-bad`}
-                    aria-label="Supprimer la section"
-                    onClick={() => removeSection(s)}
-                  >
-                    ×
-                  </button>
-                </span>
-              </header>
-              <SectionBodyEditor title={s.title} body={s.body} onChange={(body) => patch(s.id, { body })} />
-            </section>
-          ))}
-
-          <button type="button" className={buttonClass.secondary} onClick={addSection}>
-            + Ajouter une section
-          </button>
-          {saveBar}
+          <div role="tabpanel">
+            <Current data={draft} patch={patch} />
+          </div>
+          <SaveBar
+            sticky
+            label={saveLabel}
+            dirty={dirty}
+            pending={pending}
+            message={message}
+            blocker={issue}
+            onSave={publish}
+          />
         </div>
+
+        <aside aria-label="Aperçu du CV" className="hidden space-y-2 xl:sticky xl:top-4 xl:block">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-ink-2">
+              Aperçu du CV{dirty ? " (non enregistré)" : ""}
+            </span>
+            <span className="flex items-center gap-2">
+              <PageFitWarning />
+              <Link href="/profile/cv/fr" className={buttonClass.ghost}>
+                Ouvrir pour imprimer
+              </Link>
+            </span>
+          </div>
+          <div className="max-h-[calc(100vh-6rem)] overflow-y-auto rounded-md border border-line bg-canvas p-2">
+            <ScaledPreview scale={0.5}>
+              <CvSheet cv={cv} identity={identity} photo={photo} editable={false} />
+            </ScaledPreview>
+          </div>
+        </aside>
       </div>
     </div>
   );

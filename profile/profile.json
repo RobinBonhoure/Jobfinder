@@ -1,0 +1,868 @@
+{
+  "headline": "Développeur front-end senior React / Next.js",
+  "summary": "Développeur front-end senior : 5 ans d'expérience, dont près de 3 ans sur des produits en production (~1 M et 30 000+ inscrits). Seul développeur front sur Super Sitters, applications mobiles iOS/Android, développement agentique maîtrisé avec Claude Code depuis 2026.",
+  "cvSkills": [
+    {
+      "category": "Front-end",
+      "items": [
+        "React",
+        "Next.js (Pages Router)",
+        "TypeScript",
+        "JavaScript",
+        "HTML",
+        "CSS / Sass",
+        "Tailwind CSS",
+        "Responsive"
+      ]
+    },
+    {
+      "category": "État & données",
+      "items": ["TanStack Query", "Zustand", "Context React", "zod"]
+    },
+    {
+      "category": "Fonctionnel",
+      "items": [
+        "Stripe Connect",
+        "Temps réel (Mercure)",
+        "Intégration d'API REST",
+        "Modération de contenu par IA"
+      ]
+    },
+    {
+      "category": "3D & mobile",
+      "items": ["Three.js", "WebGL / GLSL", "React Three Fiber", "Expo", "React Native"]
+    },
+    {
+      "category": "Back & outillage",
+      "items": ["Routes API Next.js", "Node.js", "NestJS", "PostgreSQL", "Prisma", "Drizzle"]
+    },
+    {
+      "category": "Qualité & méthode",
+      "items": [
+        "Accessibilité",
+        "Performance front",
+        "Tests (Vitest)",
+        "Développement agentique avec Claude Code",
+        "Agile"
+      ]
+    }
+  ],
+  "search": [
+    "**CDI**, **full remote** depuis la France, ou hybride à Toulouse et alentours.",
+    "Développeur **front-end React / Next.js** (cœur de l'expérience) ou **fullstack TypeScript** (Next.js + Node/NestJS) selon l'offre.",
+    "Disponible **immédiatement**, sans préavis.",
+    "Salaire : **40 k€ brut annuel minimum, 45 k€ visés**, négociable au-delà.",
+    "Ouvert à d'autres frameworks front JS (Vue, Nuxt, Angular, Svelte), **sans expérience pratique à ce jour**."
+  ],
+  "highlights": [
+    "Développeur front-end **senior** : 5 ans d'expérience front-end, 2 ans en agence de communication, 3 ans en React / Next.js sur des produits en production (startup, ~1 M d'inscrits).",
+    "Seul développeur front sur la construction d'un second produit, **Super Sitters**, marketplace de petsitting (30 000+ inscrits, 10 000 réservations), avec le produit, le CTO et le développeur back : réflexion produit, messagerie temps réel, paiement Stripe Connect, réservation avec panier, recherche, calendrier sur mesure.",
+    "Applications mobiles iOS et Android des deux produits : adaptation des applications web pour qu'elles fonctionnent avec Expo et React Native.",
+    "IA en production : modération automatique des descriptions et des photos publiées à l'inscription (API OpenAI), branchée dans le back Next.js.",
+    "**Développement agentique** avec Claude Code dans un cadre rodé (skills de Matt Pocock) : cadrage du besoin avant le code, TDD red-green-refactor, relecture systématique de chaque modification de code générée, context engineering (CLAUDE.md, glossaire, ADR). Appliqué en production chez Emprunte mon toutou depuis 2026.",
+    "Habitué à travailler avec le back, le design, le produit et le CTO dans une petite équipe en remote.",
+    "Côté serveur : routes API Next.js en production ; NestJS, Prisma, Drizzle et PostgreSQL sur des projets personnels fullstack.",
+    "Fibre créative : WebGL / Three.js en production, shaders, animations soignées.",
+    "Profil scientifique reconverti (DUT, Licence et Master 1 en mécanique) : goût de la modélisation, rigueur."
+  ],
+  "experiences": [
+    {
+      "company": "Emprunte mon toutou",
+      "title": "Lead Développeur front-end Next.js",
+      "start": "2024-01",
+      "end": "",
+      "onCv": true,
+      "context": "Startup de 10 personnes, deux produits en production : plateforme communautaire (~1 M d'inscrits) et marketplace de petsitting (30 000+ inscrits).",
+      "notes": "CDI de janvier 2024 à janvier 2026, puis mission freelance (depuis janvier 2026, en cours) pour accompagner l'entreprise dans une phase de redressement financier.\nÉquipe : CTO, back, design, produit, marketing, service client ; travail principalement en remote. Méthode agile, tickets Jira.\nDeux produits : **Emprunte mon toutou**, plateforme communautaire de mise en relation entre propriétaires de chiens et passionnés (~1 M d'inscrits) ; **Super Sitters** (https://app.supersitters.app/), marketplace de petsitting en production (30 000+ inscrits, 10 000 réservations). Les deux existent en application web et en applications mobiles iOS et Android.\nAPI REST Symfony consommée côté front (authentification par bearer token) ; le back Symfony n'est pas touché.",
+      "achievements": [
+        {
+          "text": "Développement des deux applications web (~1 M et 30 000+ inscrits) et de leurs applications mobiles iOS et Android (Expo, React Native).",
+          "onCv": true
+        },
+        {
+          "text": "Seul développeur front sur la construction de Super Sitters, marketplace de petsitting, avec le produit, le CTO et le développeur back.",
+          "onCv": true
+        },
+        {
+          "text": "Mise en place de la messagerie temps réel (Mercure), du paiement Stripe Connect et d'un calendrier de réservation sur mesure.",
+          "onCv": true
+        },
+        {
+          "text": "Modération automatique par IA des descriptions et photos à l'inscription, branchée dans le back Next.js (API OpenAI).",
+          "onCv": true
+        },
+        {
+          "text": "Optimisation des performances de la messagerie et de la recherche : cache React Query, debounce, lazy loading, pagination.",
+          "onCv": true
+        },
+        {
+          "text": "Développement agentique avec Claude Code depuis 2026 : cadrage du besoin, TDD red-green-refactor, relecture systématique de chaque modification de code générée.",
+          "onCv": true
+        },
+        {
+          "text": "Rendu côté serveur adapté par page (SSR, SSG, ISR), accessibilité, SEO, internationalisation et tests de composants avec Vitest.",
+          "onCv": true
+        },
+        {
+          "text": "Maintenance et évolution de l'application communautaire Emprunte mon toutou : nouvelles fonctionnalités, correctifs en production.",
+          "onCv": false
+        },
+        {
+          "text": "Super Sitters, deuxième produit construit sur la même base : participation à la réflexion produit et refonte du front pour accueillir cette nouvelle variante de l'application.",
+          "onCv": false
+        },
+        {
+          "text": "Paiement Stripe Connect côté front avec Stripe Elements (l'onboarding des petsitters est géré par le back).",
+          "onCv": false
+        },
+        {
+          "text": "Formulaires de réservation complexes avec panier local côté front, et recherche de petsitters.",
+          "onCv": false
+        },
+        {
+          "text": "Calendrier sur mesure, dont le fonctionnement et le modèle de données ont été décidés avec le back et le produit.",
+          "onCv": false
+        },
+        {
+          "text": "Modèle de modération : GPT-5.6 Luna (API OpenAI). Optimisation de la recherche et de la messagerie avec le temps réel Mercure.",
+          "onCv": false
+        },
+        {
+          "text": "Choix de modèles de données discutés et arbitrés avec le développeur back.",
+          "onCv": false
+        },
+        {
+          "text": "Rendu côté serveur selon les pages : SSR (getServerSideProps), SSG (getStaticProps) et ISR (revalidate) ; internationalisation avec next-i18next ; responsive ; optimisation des images.",
+          "onCv": false
+        },
+        {
+          "text": "Développement agentique avec Claude Code (depuis 2026, mission freelance), basé sur les skills de Matt Pocock : cadrage et découpage en tâches avec l'agent avant le code ; TDD red-green-refactor ; relecture de chaque modification de code générée avant la pull request ; context engineering (CLAUDE.md, glossaire du domaine, ADR).",
+          "onCv": false
+        },
+        {
+          "text": "Tests de composants avec Vitest ; CI/CD GitHub Actions ; hébergement Vercel.",
+          "onCv": false
+        }
+      ],
+      "stack": [
+        {
+          "name": "Next.js",
+          "onCv": true
+        },
+        {
+          "name": "React",
+          "onCv": true
+        },
+        {
+          "name": "TypeScript",
+          "onCv": true
+        },
+        {
+          "name": "Expo",
+          "onCv": true
+        },
+        {
+          "name": "React Native",
+          "onCv": true
+        },
+        {
+          "name": "TanStack Query",
+          "onCv": true
+        },
+        {
+          "name": "Stripe Connect",
+          "onCv": true
+        },
+        {
+          "name": "Mercure",
+          "onCv": true
+        },
+        {
+          "name": "Vitest",
+          "onCv": true
+        },
+        {
+          "name": "Next.js Pages Router",
+          "onCv": false
+        },
+        {
+          "name": "Zustand",
+          "onCv": false
+        },
+        {
+          "name": "Context React",
+          "onCv": false
+        },
+        {
+          "name": "Tailwind CSS",
+          "onCv": false
+        },
+        {
+          "name": "MUI",
+          "onCv": false
+        },
+        {
+          "name": "next-i18next",
+          "onCv": false
+        },
+        {
+          "name": "Stripe Elements",
+          "onCv": false
+        },
+        {
+          "name": "API REST Symfony",
+          "onCv": false
+        },
+        {
+          "name": "API OpenAI",
+          "onCv": false
+        },
+        {
+          "name": "GitHub Actions",
+          "onCv": false
+        },
+        {
+          "name": "Vercel",
+          "onCv": false
+        },
+        {
+          "name": "Jira",
+          "onCv": false
+        },
+        {
+          "name": "Claude Code",
+          "onCv": false
+        }
+      ]
+    },
+    {
+      "company": "Melting.k",
+      "title": "Développeur front-end",
+      "start": "2021-08",
+      "end": "2023-08",
+      "onCv": true,
+      "context": "Agence de communication d'une vingtaine de personnes à Toulouse, plus de 15 sites clients livrés.",
+      "notes": "Agence organisée autour de chefs de projet. En alternance (OpenClassrooms) : ne pas écrire « alternance » dans l'intitulé ni la synthèse, mais ne jamais présenter ce poste comme un CDI.\nSites cités : Vo2x (https://www.agence-vo2x.fr/, création de contenus audio : modèles 3D animés en fonction de la souris et du scroll) ; un créateur de piscines (plus en ligne : vertex shaders pour déformer des photos, interactions au survol) ; Napsia (https://www.napsia.com/) ; Domaine des Barrots (https://www.domainedesbarrots.fr/, site vitrine).",
+      "achievements": [
+        {
+          "text": "Plus de 15 sites clients livrés en responsive sur un socle JavaScript, HTML, CSS/Sass.",
+          "onCv": true
+        },
+        {
+          "text": "Développement WebGL avec Three.js : modèles 3D animés au scroll et à la souris, vertex shaders pour déformer des photos.",
+          "onCv": true
+        },
+        {
+          "text": "Intégration de maquettes exigeantes avec animations CSS détaillées pour des clients comme Napsia.",
+          "onCv": true
+        },
+        {
+          "text": "Code review et mentorat d'une autre alternante, en collaboration quotidienne avec designers et chefs de projet.",
+          "onCv": true
+        },
+        {
+          "text": "Socle maison PHP + JavaScript (JavaScript en grande majorité) ; nombreuses animations JavaScript sur mesure.",
+          "onCv": false
+        },
+        {
+          "text": "Un peu de PHP / AJAX pour les interfaces d'administration de blogs et de contenus.",
+          "onCv": false
+        },
+        {
+          "text": "Accessibilité, SEO, traductions, Docker.",
+          "onCv": false
+        }
+      ],
+      "stack": [
+        {
+          "name": "JavaScript",
+          "onCv": true
+        },
+        {
+          "name": "HTML",
+          "onCv": true
+        },
+        {
+          "name": "CSS / Sass",
+          "onCv": true
+        },
+        {
+          "name": "Three.js",
+          "onCv": true
+        },
+        {
+          "name": "WebGL",
+          "onCv": true
+        },
+        {
+          "name": "GLSL",
+          "onCv": true
+        },
+        {
+          "name": "PHP",
+          "onCv": false
+        },
+        {
+          "name": "AJAX",
+          "onCv": false
+        },
+        {
+          "name": "Docker",
+          "onCv": false
+        }
+      ]
+    },
+    {
+      "company": "LAAS-CNRS, Toulouse",
+      "title": "Stage de recherche",
+      "start": "2019-04",
+      "end": "2019-07",
+      "onCv": false,
+      "context": "Laboratoire de recherche.",
+      "notes": "Stage de 3 mois.",
+      "achievements": [
+        {
+          "text": "Modélisation de membranes bilipidiques pour étudier leurs interactions biomécaniques avec des particules.",
+          "onCv": false
+        },
+        {
+          "text": "Outils en Python, C++, Shell, Matlab.",
+          "onCv": false
+        }
+      ],
+      "stack": []
+    },
+    {
+      "company": "Arconic, Toulouse",
+      "title": "Stage",
+      "start": "2017",
+      "end": "2017",
+      "onCv": false,
+      "context": "",
+      "notes": "Stage de 3 mois.",
+      "achievements": [
+        {
+          "text": "Outils VBA Excel de gestion de flux, automatisation de processus internes.",
+          "onCv": false
+        },
+        {
+          "text": "Formation de deux opérateurs à ces outils.",
+          "onCv": false
+        }
+      ],
+      "stack": []
+    }
+  ],
+  "projects": [
+    {
+      "name": "JobHunt",
+      "year": "2026",
+      "url": "https://github.com/RobinBonhoure/Jobfinder",
+      "onCv": true,
+      "description": "Outil personnel de recherche d'emploi conçu en workflow agentique avec Claude Code : collecte d'offres sur une dizaine d'API d'ATS, scoring par LLM, pipeline de candidatures.",
+      "notes": "Conçu et architecturé de bout en bout, en workflow agentique avec Claude Code : décisions consignées en ADR, revue et tests du code généré.\n- Monorepo pnpm : application Next.js 16 (App Router, Server Components, server actions), worker Node planifié, extension Chrome MV3, logique métier dans un paquet TypeScript partagé.\n- Collecte d'offres sur une dizaine d'API d'ATS (Greenhouse, Lever, Ashby, SmartRecruiters, Recruitee, Teamtailor…) et France Travail : client HTTP avec retry, throttle par hôte.\n- PostgreSQL 18 (Docker) + Drizzle ; déduplication des offres par clés normalisées et similarité trigramme (pg_trgm).\n- Filtre déterministe puis **scoring par LLM** (API Anthropic, sorties structurées validées par zod, prompts versionnés, cache) ; rédaction assistée de lettres de motivation.\n- Pipeline de candidatures, relances, fiches entreprises.\n- TypeScript strict, Vitest (fixtures réelles, tests d'intégration sur base dédiée), Biome, ADR.",
+      "stack": [
+        {
+          "name": "Next.js",
+          "onCv": true
+        },
+        {
+          "name": "TypeScript",
+          "onCv": true
+        },
+        {
+          "name": "PostgreSQL",
+          "onCv": true
+        },
+        {
+          "name": "Drizzle",
+          "onCv": true
+        },
+        {
+          "name": "Vitest",
+          "onCv": true
+        },
+        {
+          "name": "API Anthropic",
+          "onCv": true
+        }
+      ]
+    },
+    {
+      "name": "Trello-like (NestApp)",
+      "year": "2026",
+      "url": "https://github.com/RobinBonhoure/NestApp",
+      "onCv": true,
+      "description": "Projet pratique de formation back-end : API NestJS avec workspaces, projets, tâches, authentification JWT et guards de rôles, déployée sur Render.",
+      "notes": "Projet pratique de la formation back-end Node.js. Monorepo Next.js + NestJS.\n- API NestJS + Prisma + PostgreSQL (Neon) : workspaces, projets, boards, colonnes réordonnables, tâches, assignations, labels, commentaires, pièces jointes.\n- Authentification Passport (stratégies locale et JWT), guards de rôles par workspace et par projet, DTO validés, tests unitaires.\n- Déploiement : API sur Render, front sur Vercel.",
+      "stack": [
+        {
+          "name": "NestJS",
+          "onCv": true
+        },
+        {
+          "name": "Prisma",
+          "onCv": true
+        },
+        {
+          "name": "PostgreSQL",
+          "onCv": true
+        },
+        {
+          "name": "Passport / JWT",
+          "onCv": true
+        },
+        {
+          "name": "Next.js",
+          "onCv": true
+        }
+      ]
+    },
+    {
+      "name": "Simulateur de portefeuille",
+      "year": "2026",
+      "url": "https://github.com/RobinBonhoure/PorfolioSimulator",
+      "onCv": true,
+      "description": "Application de backtest de stratégies d'investissement sur données historiques réelles, moteur de calcul TypeScript testé, authentification Better Auth.",
+      "notes": "Non déployé. Orientée investisseur français (PEA ou compte-titres).\n- Next.js App Router, server actions, route handlers, proxy ; moteur de calcul en TypeScript pur, sans dépendance, testé avec Vitest.\n- Drizzle + PostgreSQL, recherche floue ; authentification Better Auth (e-mail, Google OAuth optionnel) ; schémas zod partagés client et serveur.\n- Données Yahoo Finance avec cache, séries d'inflation.",
+      "stack": [
+        {
+          "name": "Next.js",
+          "onCv": true
+        },
+        {
+          "name": "TypeScript",
+          "onCv": true
+        },
+        {
+          "name": "Drizzle",
+          "onCv": true
+        },
+        {
+          "name": "PostgreSQL",
+          "onCv": true
+        },
+        {
+          "name": "Vitest",
+          "onCv": true
+        }
+      ]
+    },
+    {
+      "name": "Portfolio",
+      "year": "",
+      "url": "https://robinbonhoure.com",
+      "onCv": true,
+      "description": "Portfolio personnel bilingue FR / EN avec rendu 3D interactif.",
+      "notes": "",
+      "stack": [
+        {
+          "name": "Next.js",
+          "onCv": true
+        },
+        {
+          "name": "React Three Fiber",
+          "onCv": true
+        }
+      ]
+    },
+    {
+      "name": "Projets OpenClassrooms",
+      "year": "2021 – 2023",
+      "url": "",
+      "onCv": false,
+      "description": "",
+      "notes": "14 projets du parcours « Développeur d'application front-end React » (dont applications React, Redux, tests, intégration d'API).",
+      "stack": []
+    }
+  ],
+  "skills": [
+    {
+      "category": "Front",
+      "name": "React",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Front",
+      "name": "Next.js Pages Router",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Front",
+      "name": "SSR, SSG, ISR",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Front",
+      "name": "Next.js App Router, Server Components, server actions",
+      "levels": ["perso"],
+      "precision": ""
+    },
+    {
+      "category": "Front",
+      "name": "TypeScript, JavaScript",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Front",
+      "name": "HTML, CSS, Sass, responsive",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Front",
+      "name": "Tailwind CSS, MUI",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Front",
+      "name": "Animations CSS / JavaScript sur mesure",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "État & données",
+      "name": "TanStack Query / React Query",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "État & données",
+      "name": "Zustand, Context React",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "État & données",
+      "name": "Redux",
+      "levels": ["formation"],
+      "precision": ""
+    },
+    {
+      "category": "État & données",
+      "name": "zod",
+      "levels": ["perso"],
+      "precision": ""
+    },
+    {
+      "category": "3D",
+      "name": "Three.js, WebGL, shaders GLSL",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "3D",
+      "name": "React Three Fiber",
+      "levels": ["perso"],
+      "precision": ""
+    },
+    {
+      "category": "Mobile",
+      "name": "Expo, React Native (adaptation des applications web pour iOS et Android)",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Fonctionnel",
+      "name": "Intégration d'API REST (auth par bearer token)",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Fonctionnel",
+      "name": "Stripe Connect, Stripe Elements",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Fonctionnel",
+      "name": "Temps réel avec Mercure",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Fonctionnel",
+      "name": "Modération de contenu par IA (texte et images, API OpenAI)",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Fonctionnel",
+      "name": "Intégration de LLM avec sorties structurées (API Anthropic)",
+      "levels": ["perso"],
+      "precision": ""
+    },
+    {
+      "category": "Back",
+      "name": "Routes API Next.js",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Back",
+      "name": "Node.js",
+      "levels": ["perso"],
+      "precision": ""
+    },
+    {
+      "category": "Back",
+      "name": "NestJS, Passport / JWT",
+      "levels": ["perso"],
+      "precision": ""
+    },
+    {
+      "category": "Back",
+      "name": "Express",
+      "levels": ["formation"],
+      "precision": ""
+    },
+    {
+      "category": "Back",
+      "name": "PostgreSQL",
+      "levels": ["perso"],
+      "precision": ""
+    },
+    {
+      "category": "Back",
+      "name": "Prisma, Drizzle",
+      "levels": ["perso"],
+      "precision": ""
+    },
+    {
+      "category": "Back",
+      "name": "Better Auth",
+      "levels": ["perso"],
+      "precision": ""
+    },
+    {
+      "category": "Back",
+      "name": "PHP, AJAX",
+      "levels": ["production"],
+      "precision": "ne plus mettre en avant"
+    },
+    {
+      "category": "Qualité",
+      "name": "Accessibilité",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Qualité",
+      "name": "Performance front (images, lazy loading, cache, pagination)",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Qualité",
+      "name": "SEO",
+      "levels": ["production"],
+      "precision": "notions"
+    },
+    {
+      "category": "Qualité",
+      "name": "Internationalisation (next-i18next)",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Tests",
+      "name": "Vitest",
+      "levels": ["production", "perso"],
+      "precision": "tests de composants ; TDD avec Claude Code depuis 2026"
+    },
+    {
+      "category": "Tests",
+      "name": "Jest, Testing Library, Playwright, Cypress",
+      "levels": ["perso", "formation"],
+      "precision": ""
+    },
+    {
+      "category": "Outillage",
+      "name": "Git, GitHub Actions",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Outillage",
+      "name": "Docker",
+      "levels": ["production", "perso"],
+      "precision": "Melting.k"
+    },
+    {
+      "category": "Outillage",
+      "name": "Vercel",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Outillage",
+      "name": "Render, Neon",
+      "levels": ["perso"],
+      "precision": ""
+    },
+    {
+      "category": "Outillage",
+      "name": "Biome, ESLint",
+      "levels": ["perso"],
+      "precision": ""
+    },
+    {
+      "category": "Méthode",
+      "name": "Agile, Jira",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Méthode",
+      "name": "Code review, mentorat",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Méthode",
+      "name": "Travail avec designers, produit et back",
+      "levels": ["production"],
+      "precision": ""
+    },
+    {
+      "category": "Méthode",
+      "name": "Maquettes (Figma)",
+      "levels": ["perso"],
+      "precision": ""
+    },
+    {
+      "category": "Méthode",
+      "name": "Domain-Driven Design",
+      "levels": ["notions"],
+      "precision": ""
+    },
+    {
+      "category": "IA pour le dev",
+      "name": "Claude Code (usage quotidien, skills Matt Pocock)",
+      "levels": ["production", "perso"],
+      "precision": "en production depuis 2026"
+    },
+    {
+      "category": "IA pour le dev",
+      "name": "Développement agentique : cadrage, TDD, revue systématique du code généré",
+      "levels": ["production", "perso"],
+      "precision": "depuis 2026"
+    },
+    {
+      "category": "IA pour le dev",
+      "name": "Context engineering (CLAUDE.md, glossaire, ADR)",
+      "levels": ["production", "perso"],
+      "precision": "depuis 2026"
+    },
+    {
+      "category": "IA pour le dev",
+      "name": "GitHub Copilot, Cursor",
+      "levels": ["notions"],
+      "precision": "testés"
+    },
+    {
+      "category": "Autres",
+      "name": "Python, C++, Shell, Matlab",
+      "levels": ["notions"],
+      "precision": "stage de recherche"
+    },
+    {
+      "category": "Autres",
+      "name": "VBA Excel",
+      "levels": ["notions"],
+      "precision": "stage"
+    }
+  ],
+  "education": [
+    {
+      "year": "2026",
+      "title": "Formation back-end Node.js",
+      "school": "Autoformation (Udemy)",
+      "notes": "Udemy et vidéos YouTube, non certifiante : Node.js, Express, NestJS, TypeScript. Projet pratique : NestApp.",
+      "onCv": true
+    },
+    {
+      "year": "2023",
+      "title": "Titre RNCP niveau 6 « Développeur d'application front-end React »",
+      "school": "OpenClassrooms",
+      "notes": "Bac+3, en alternance chez Melting.k. 14 projets.",
+      "onCv": true
+    },
+    {
+      "year": "2022",
+      "title": "Three.js Journey",
+      "school": "",
+      "notes": "WebGL, Three.js, shaders.",
+      "onCv": false
+    },
+    {
+      "year": "2020",
+      "title": "Master 1 Mécanique Énergétique",
+      "school": "Université Paul Sabatier, Toulouse",
+      "notes": "",
+      "onCv": true
+    },
+    {
+      "year": "2019",
+      "title": "Licence Mécanique Énergétique",
+      "school": "Université Paul Sabatier, Toulouse",
+      "notes": "",
+      "onCv": false
+    },
+    {
+      "year": "2017",
+      "title": "DUT Génie Mécanique et Productique",
+      "school": "IUT Paul Sabatier, Toulouse",
+      "notes": "Conception 3D sous CATIA.",
+      "onCv": true
+    },
+    {
+      "year": "",
+      "title": "Baccalauréat STI2D",
+      "school": "",
+      "notes": "",
+      "onCv": false
+    }
+  ],
+  "interests": [
+    {
+      "text": "Échecs (Elo ~1400)",
+      "onCv": true
+    },
+    {
+      "text": "Jardinage",
+      "onCv": true
+    },
+    {
+      "text": "Outils de développement assistés par IA",
+      "onCv": true
+    }
+  ],
+  "story": "Formation de mécanicien, avec un vrai goût pour la programmation de modèles numériques (fluides, structures, puis membranes au LAAS-CNRS). Pendant le Master 1, Robin crée le site e-commerce de vente de cours de danse en ligne de l'école de bachata qu'il animait alors avec sa compagne : premier contact avec le web, et l'envie d'en faire son métier. De 2019 à 2021, il se forme seul à JavaScript, HTML, CSS et React, puis entre en alternance chez Melting.k avec OpenClassrooms. Depuis 2024, il travaille sur un produit grand public en production.",
+  "qualities": "Créatif, pédagogue (cours de danse donnés par le passé, formation d'opérateurs, mentorat), curieux, ouvert d'esprit.",
+  "rules": [
+    "**Ne rien inventer.** Respecter le niveau de preuve : une compétence « perso », « formation » ou « notions » n'est jamais présentée comme une expérience en entreprise.",
+    "Reprendre le vocabulaire de l'offre quand il désigne exactement ce qui est écrit ici (« React Query » pour TanStack Query, « SSR » pour getServerSideProps, « temps réel » pour Mercure). Jamais pour une compétence absente ou d'un niveau de preuve inférieur.",
+    "Expérience Emprunte mon toutou : un seul bloc « janv. 2024 – aujourd'hui » (près de 3 ans), intitulé « Lead Développeur front-end Next.js », sans préciser le type de contrat (ni CDI, ni freelance, ni mission). Ne jamais écrire « CDI » pour toute la période, ni « 3 ans de CDI ». Dans une lettre, si la disponibilité immédiate est évoquée, l'expliquer par la mission freelance en cours chez Emprunte mon toutou, présentée comme une marque de confiance de l'entreprise.",
+    "Expérience Melting.k : pas de mention « alternance » dans l'intitulé ni dans la synthèse, mais jamais présentée comme un CDI. Le titre RNCP obtenu en alternance reste dans la Formation.",
+    "Positionnement **senior** (5 ans d'expérience front-end, dont près de 3 ans sur des produits à ~1 M et 30 000+ inscrits). Jamais junior.",
+    "Super Sitters : toujours « seul développeur front », dans une équipe avec le produit, le CTO et le développeur back. Ne jamais écrire « mené seul la construction » ni laisser entendre que le produit a été construit seul. Ne pas donner de durée au chantier (« pendant un an ») : elle paraît incohérente avec la période 2024 – aujourd'hui.",
+    "Expo / React Native : uniquement l'adaptation des applications web pour iOS et Android, jamais une application native écrite de zéro.",
+    "Pas de jargon d'outil incompris hors de l'équipe (« diff », « PR ») : écrire « chaque modification de code ».",
+    "Formation : écrire « Master 1 », jamais « Master » seul.",
+    "Si l'offre touche à l'IA, au LLM ou à la modération, mettre en avant la modération IA en production.",
+    "Tests : citer Vitest sans formule minimisante (« quelques tests ») ; pour démontrer une pratique des tests, s'appuyer sur le TDD chez Emprunte mon toutou (depuis 2026) et sur JobHunt (fixtures réelles, tests d'intégration).",
+    "IA pour le dev : la présenter comme un cadre maîtrisé où le développeur garde la main (cadrage, tests, relecture de chaque modification de code), jamais comme « l'IA code à ma place ». Toujours préciser « depuis 2026 » pour l'usage en production. Développer davantage si l'offre parle d'IA, d'outillage ou de productivité ; sinon, une ligne suffit.",
+    "**Jamais de WordPress.** PHP n'est jamais un argument.",
+    "Vue, Nuxt, Angular, Svelte : seulement « ouvert à », jamais comme compétence.",
+    "Projets à mettre en avant, dans cet ordre de priorité : JobHunt, Trello-like (NestApp), Simulateur de portefeuille, Portfolio.",
+    "Ne jamais mentionner le salaire, ni la période de recherche d'emploi de 2023 – 2024.",
+    "Langue : celle de l'offre (français par défaut, anglais si l'annonce est en anglais).",
+    "Ton : personnel et direct, à la première personne, phrases simples, sans formules toutes faites ; vouvoiement dans les lettres."
+  ]
+}

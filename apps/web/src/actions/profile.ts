@@ -4,12 +4,15 @@ import { refilterOpenJobs } from "@jobhunt/core/applications";
 import {
   type ActionResult,
   CriteriaDocument,
-  CV_LANGUAGES,
+  type CvTranslations,
+  CvTranslationsSchema,
   type Identity,
   IdentitySchema,
+  type ProfileData,
+  ProfileDataSchema,
 } from "@jobhunt/core/domain";
-import { generateGeneralCv } from "@jobhunt/core/outreach";
-import { saveCriteria, saveIdentity, saveProfileSource } from "@jobhunt/core/profile";
+import { translateMissingCvTexts } from "@jobhunt/core/outreach";
+import { saveCriteria, saveCvTranslations, saveIdentity, saveProfileData } from "@jobhunt/core/profile";
 import { z } from "zod";
 import { runAction } from "@/lib/action";
 
@@ -29,11 +32,18 @@ export async function saveIdentityAction(identity: Identity, hash: string): Prom
   }));
 }
 
-export async function saveProfileAction(text: string, hash: string): Promise<Saved> {
+export async function saveProfileAction(profile: ProfileData, hash: string): Promise<Saved> {
   return runAction(async () => ({
-    hash: saveProfileSource(z.string().max(200_000, "Profil trop long").parse(text), FileHash.parse(hash)),
-    message: "Profil publié",
+    hash: saveProfileData(ProfileDataSchema.parse(profile), FileHash.parse(hash)),
+    message: "Profil enregistré",
     detail: RESCORE_NOTE,
+  }));
+}
+
+export async function saveCvTranslationsAction(translations: CvTranslations, hash: string): Promise<Saved> {
+  return runAction(async () => ({
+    hash: saveCvTranslations(CvTranslationsSchema.parse(translations), FileHash.parse(hash)),
+    message: "Traductions enregistrées",
   }));
 }
 
@@ -54,9 +64,14 @@ function impactText(rejected: number, rescued: number): string {
   return parts.length > 0 ? `${parts.join(", ")}.` : "Aucune offre ouverte ne change de statut.";
 }
 
-export async function generateGeneralCvAction(language: string): Promise<ActionResult<{ message: string }>> {
+export async function translateCvAction(): Promise<ActionResult<{ message: string }>> {
   return runAction(async () => {
-    await generateGeneralCv(z.enum(CV_LANGUAGES).parse(language));
-    return { message: "CV général généré" };
+    const { translated } = await translateMissingCvTexts();
+    return {
+      message:
+        translated === 0
+          ? "Tout est déjà traduit"
+          : `${translated} texte${translated > 1 ? "s" : ""} traduit${translated > 1 ? "s" : ""}`,
+    };
   });
 }
