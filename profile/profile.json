@@ -72,7 +72,7 @@
           "onCv": true
         },
         {
-          "text": "Mise en place de la messagerie temps réel (Mercure), du paiement Stripe Connect et d'un calendrier de réservation sur mesure.",
+          "text": "Mise en place de la messagerie temps réel (Mercure) et du paiement Stripe.",
           "onCv": true
         },
         {
@@ -81,7 +81,7 @@
         },
         {
           "text": "Optimisation des performances de la messagerie et de la recherche : cache React Query, debounce, lazy loading, pagination.",
-          "onCv": true
+          "onCv": false
         },
         {
           "text": "Développement agentique avec Claude Code : cadrage du besoin, test driven development, relecture systématique de chaque modification de code générée.",
