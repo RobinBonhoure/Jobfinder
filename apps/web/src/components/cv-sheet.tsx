@@ -111,7 +111,7 @@ export function CvSheet({
       spellCheck={false}
       className="cv-sheet mx-auto flex min-h-[297mm] w-[210mm] flex-col bg-white font-sans text-[9.3pt] leading-[1.45] text-[#1d2433] shadow-lg outline-none print:min-h-0 print:shadow-none"
     >
-      <header className="border-b-[1.3mm] border-[#2451c7] bg-[#13234f] px-[15mm] pt-[10mm] pb-[8.5mm] text-white">
+      <header className="border-b-[1.3mm] border-[#2451c7] bg-[#13234f] px-[15mm] pt-[6.5mm] pb-[5.5mm] text-white">
         <div className="flex items-center gap-[7mm]">
           {photo && (
             // Portrait cadré large : on remonte la fenêtre sur la tête et on zoome pour qu'elle remplisse le cercle.
@@ -178,7 +178,7 @@ export function CvSheet({
                     <li
                       key={item}
                       {...f(`skills.${i}.items.${j}`, item)}
-                      className="rounded-full bg-[#eef2fc] px-[2.3mm] py-[0.45mm] text-[8.3pt] text-[#1f3470]"
+                      className="rounded-[1.5mm] bg-[#eef2fc] px-[2.3mm] py-[0.45mm] text-[8.3pt] text-[#1f3470]"
                     >
                       {item}
                     </li>
@@ -385,7 +385,7 @@ function Stack({ items, attrs }: { items: string[]; attrs: (index: number, item:
         <li
           key={s}
           {...attrs(n, s)}
-          className="rounded-[1mm] border border-[#d5ddf0] bg-white px-[1.6mm] py-[0.2mm] text-[7.6pt] text-[#3a4a73]"
+          className="rounded-[1.5mm] border border-[#d5ddf0] bg-white px-[1.6mm] py-[0.2mm] text-[7.6pt] text-[#3a4a73]"
         >
           {s}
         </li>

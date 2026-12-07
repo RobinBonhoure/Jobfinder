@@ -142,9 +142,16 @@ kbd {
   pointer-events: none;
 }
 
-/* Texte modifiable de la feuille (enregistré dans le Profil à la sortie du champ, voir CvSheetEditor). */
+/*
+ * Texte modifiable de la feuille (enregistré dans le Profil à la sortie du champ, voir CvSheetEditor).
+ * Rayon par défaut dans une couche : hors couche, il écraserait les `rounded-*` des puces.
+ */
+@layer components {
+  .cv-sheet [data-cv-field] {
+    border-radius: 0.5mm;
+  }
+}
 .cv-sheet [data-cv-field] {
-  border-radius: 0.5mm;
   outline: none;
 }
 .cv-sheet [data-cv-field]:hover {
