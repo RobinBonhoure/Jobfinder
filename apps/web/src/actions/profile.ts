@@ -4,6 +4,8 @@ import { refilterOpenJobs } from "@jobhunt/core/applications";
 import {
   type ActionResult,
   CriteriaDocument,
+  type CvEdit,
+  CvEditSchema,
   type CvTranslations,
   CvTranslationsSchema,
   type Identity,
@@ -12,7 +14,13 @@ import {
   ProfileDataSchema,
 } from "@jobhunt/core/domain";
 import { translateMissingCvTexts } from "@jobhunt/core/outreach";
-import { saveCriteria, saveCvTranslations, saveIdentity, saveProfileData } from "@jobhunt/core/profile";
+import {
+  saveCriteria,
+  saveCvEdit,
+  saveCvTranslations,
+  saveIdentity,
+  saveProfileData,
+} from "@jobhunt/core/profile";
 import { z } from "zod";
 import { runAction } from "@/lib/action";
 
@@ -45,6 +53,13 @@ export async function saveCvTranslationsAction(translations: CvTranslations, has
     hash: saveCvTranslations(CvTranslationsSchema.parse(translations), FileHash.parse(hash)),
     message: "Traductions enregistrées",
   }));
+}
+
+/** Texte retouché sur la feuille du CV, enregistré dans sa source à la sortie du champ. */
+export async function saveCvEditAction(
+  edit: CvEdit,
+): Promise<ActionResult<{ message: string; text: string }>> {
+  return runAction(async () => saveCvEdit(CvEditSchema.parse(edit)));
 }
 
 export async function saveCriteriaAction(criteria: CriteriaDocument, hash: string): Promise<Saved> {

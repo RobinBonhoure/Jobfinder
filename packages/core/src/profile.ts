@@ -9,6 +9,8 @@ import {
   invalidEntries,
 } from "./domain/profile";
 import {
+  applyCvEdit,
+  type CvEdit,
   type CvTranslations,
   CvTranslationsSchema,
   cleanProfileData,
@@ -150,6 +152,30 @@ export function loadCvTranslations(): ProfileFile<CvTranslations> {
 export function saveCvTranslations(translations: CvTranslations, expectedHash: string): string {
   const kept = pruneCvTranslations(translations, cvTexts(loadProfileData().value, getIdentity()));
   return writeProfileFile(TRANSLATIONS_FILE, formatJson(kept), expectedHash);
+}
+
+/**
+ * Enregistre un texte retouché sur la feuille du CV dans sa source (Profil, Identité ou traductions figées,
+ * voir applyCvEdit). Renvoie le message à afficher et le texte enregistré.
+ */
+export function saveCvEdit(edit: CvEdit): { message: string; text: string } {
+  const profile = loadProfileData();
+  const identity = loadIdentity();
+  const translations = loadCvTranslations();
+  const { text, change } = applyCvEdit(edit, profile.value, identity.value, translations.value);
+  const translationNote = " : sa traduction anglaise est à refaire (Admin › CV)";
+  if (!change) return { text, message: "Texte inchangé" };
+  switch (change.file) {
+    case "profile":
+      saveProfileData(change.profile, profile.hash);
+      return { text, message: `Enregistré dans le Profil${change.lostTranslation ? translationNote : ""}` };
+    case "identity":
+      saveIdentity(change.identity, identity.hash);
+      return { text, message: `Enregistré dans l'Identité${change.lostTranslation ? translationNote : ""}` };
+    case "translations":
+      saveCvTranslations(change.translations, translations.hash);
+      return { text, message: "Traduction anglaise enregistrée" };
+  }
 }
 
 // ---------------------------------------------------------------------------------------------

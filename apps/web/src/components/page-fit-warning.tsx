@@ -11,7 +11,7 @@ const MM_TO_PX = 96 / 25.4;
 const TWO_PAGES_PX = (297 * 2 - 36) * MM_TO_PX;
 
 /**
- * Signale une feuille de CV qui déborde de deux pages A4 (texte du Profil trop long, retouches à la main).
+ * Signale une feuille de CV qui déborde de deux pages A4 (texte du Profil trop long).
  * Suit la hauteur de `.cv-sheet` en continu.
  */
 export function PageFitWarning() {

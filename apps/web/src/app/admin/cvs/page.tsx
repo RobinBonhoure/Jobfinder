@@ -15,7 +15,7 @@ export default async function CvsPage() {
   const { missing } = buildCv(profile, identity, "en", translations.value);
 
   return (
-    <div className="max-w-5xl space-y-8">
+    <div className="space-y-8">
       <SettingsSection
         title="CV"
         description="Toujours à jour : il se construit à l'ouverture à partir du Profil, sans IA. Même Profil, même CV."

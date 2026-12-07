@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { IdentitySchema } from "../src/domain/profile";
 import {
+  applyCvEdit,
   buildCv,
   CvTranslationsSchema,
   cleanProfileData,
@@ -144,6 +145,96 @@ describe("CV construit sans LLM", () => {
     expect(texts[0]).toBe("Développeur front-end");
     const pruned = pruneCvTranslations({ Échecs: "Chess", Ancien: "Old", "Lead dev": "Lead" }, texts);
     expect(Object.keys(pruned)).toEqual(["Lead dev", "Échecs"]);
+  });
+});
+
+describe("retouche d'un texte sur la feuille du CV", () => {
+  const edit = (field: string, previous: string, text: string, language: "fr" | "en" = "fr") => ({
+    language,
+    field,
+    previous,
+    text,
+  });
+
+  it("enregistre dans le Profil l'élément affiché, même après des éléments masqués", () => {
+    const p = structuredClone(profile);
+    const first = p.experiences[0];
+    if (!first) throw new Error("fixture");
+    first.achievements = [
+      { text: "Pour l'IA", onCv: false },
+      { text: "Sur le CV", onCv: true },
+    ];
+    const { text, change } = applyCvEdit(
+      edit("experiences.0.bullets.0", "Sur le CV", "  Livré   en prod "),
+      p,
+      identity,
+      {},
+    );
+    expect(text).toBe("Livré en prod");
+    expect(change?.file).toBe("profile");
+    if (change?.file !== "profile") return;
+    expect(change.profile.experiences[0]?.achievements).toEqual([
+      { text: "Pour l'IA", onCv: false },
+      { text: "Livré en prod", onCv: true },
+    ]);
+    expect(p.experiences[0]?.achievements[1]?.text).toBe("Sur le CV");
+  });
+
+  it("signale la traduction anglaise perdue d'un texte français modifié", () => {
+    const { change } = applyCvEdit(
+      edit("headline", "Développeur front-end", "Lead front-end"),
+      profile,
+      identity,
+      {
+        "Développeur front-end": "Front-end developer",
+      },
+    );
+    expect(change).toMatchObject({ file: "profile", lostTranslation: true });
+  });
+
+  it("enregistre une retouche du CV anglais dans les traductions, et un nom d'entreprise dans le Profil", () => {
+    const translations = { "Lead dev": "Lead developer" };
+    const translated = applyCvEdit(
+      edit("experiences.0.title", "Lead developer", "Lead front-end developer", "en"),
+      profile,
+      identity,
+      translations,
+    );
+    expect(translated.change).toEqual({
+      file: "translations",
+      translations: { "Lead dev": "Lead front-end developer" },
+    });
+    const company = applyCvEdit(
+      edit("experiences.0.company", "Acme", "Acme SAS", "en"),
+      profile,
+      identity,
+      translations,
+    );
+    expect(company.change?.file).toBe("profile");
+  });
+
+  it("enregistre les langues dans l'Identité", () => {
+    const { change } = applyCvEdit(
+      edit("languages.0", "Français (langue maternelle)", "Français"),
+      profile,
+      identity,
+      {},
+    );
+    expect(change).toMatchObject({ file: "identity", identity: { languages: ["Français"] } });
+  });
+
+  it("refuse un texte vide, un champ calculé et un CV périmé", () => {
+    expect(() => applyCvEdit(edit("summary", "Accroche.", "  "), profile, identity, {})).toThrow(/décoche/);
+    expect(() =>
+      applyCvEdit(edit("experiences.0.period", "2024 – aujourd'hui", "2023"), profile, identity, {}),
+    ).toThrow(/ne se modifie pas/);
+    expect(() =>
+      applyCvEdit(edit("summary", "Ancienne accroche.", "Nouvelle"), profile, identity, {}),
+    ).toThrow(/recharge/);
+  });
+
+  it("ne change rien quand le texte est identique", () => {
+    expect(applyCvEdit(edit("summary", "Accroche.", "Accroche. "), profile, identity, {}).change).toBeNull();
   });
 });
 

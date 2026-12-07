@@ -5,7 +5,7 @@ import { Toaster } from "@/components/admin/toaster";
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <Toaster>
-      <div className="mx-auto max-w-7xl space-y-6 px-8 pt-6 pb-10">
+      <div className="space-y-6 px-8 pt-6 pb-10">
         <header className="space-y-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Admin</h1>

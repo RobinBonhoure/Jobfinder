@@ -77,22 +77,36 @@ function firstIssue(data: ProfileData): string | null {
   return `${label}${n} : ${issue.message}`;
 }
 
-/** Feuille A4 réduite : la mise à l'échelle par transform ne change pas la hauteur mesurée de la feuille. */
-function ScaledPreview({ scale, children }: { scale: number; children: ReactNode }) {
+/**
+ * Feuille A4 mise à l'échelle pour occuper toute la largeur disponible. Le transform ne change ni la
+ * largeur ni la hauteur mesurées de la feuille : on en déduit l'échelle et la hauteur réservée.
+ */
+function ScaledPreview({ children }: { children: ReactNode }) {
+  const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState(0);
+  const [box, setBox] = useState({ scale: 0.5, height: 0 });
   useLayoutEffect(() => {
-    const el = inner.current;
-    if (!el) return;
-    const update = () => setHeight(el.scrollHeight * scale);
+    const frame = outer.current;
+    const sheet = inner.current;
+    if (!frame || !sheet) return;
+    const update = () => {
+      if (sheet.offsetWidth === 0) return; // aperçu masqué (écran étroit)
+      const scale = frame.clientWidth / sheet.offsetWidth;
+      setBox({ scale, height: sheet.scrollHeight * scale });
+    };
     update();
     const observer = new ResizeObserver(update);
-    observer.observe(el);
+    observer.observe(frame);
+    observer.observe(sheet);
     return () => observer.disconnect();
-  }, [scale]);
+  }, []);
   return (
-    <div className="overflow-hidden" style={{ width: `${210 * scale}mm`, height }}>
-      <div ref={inner} className="origin-top-left" style={{ transform: `scale(${scale})`, width: "210mm" }}>
+    <div ref={outer} className="w-full overflow-hidden" style={{ height: box.height }}>
+      <div
+        ref={inner}
+        className="origin-top-left"
+        style={{ transform: `scale(${box.scale})`, width: "210mm" }}
+      >
         {children}
       </div>
     </div>
@@ -242,7 +256,7 @@ export function ProfileEditor({
   return (
     <div ref={scope} className="space-y-4">
       {banner}
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line">
             <div role="tablist" aria-label="Parties du Profil" className="-mb-px flex flex-wrap gap-1">
@@ -290,7 +304,7 @@ export function ProfileEditor({
             </span>
           </div>
           <div className="max-h-[calc(100vh-6rem)] overflow-y-auto rounded-md border border-line bg-canvas p-2">
-            <ScaledPreview scale={0.5}>
+            <ScaledPreview>
               <CvSheet cv={cv} identity={identity} photo={photo} editable={false} />
             </ScaledPreview>
           </div>

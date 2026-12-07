@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { CvLanguage } from "./enums";
+import { DomainError } from "./action-result";
+import { CV_LANGUAGES, type CvLanguage } from "./enums";
 import type { Identity } from "./profile";
 
 // Le Profil (profile/profile.json, ADR-012) : données structurées dont sortent, sans LLM, le CV imprimé
@@ -204,18 +205,33 @@ export interface CvContent {
 export const CvTranslationsSchema = z.record(z.string(), z.string());
 export type CvTranslations = z.infer<typeof CvTranslationsSchema>;
 
+type FieldPath = Array<string | number>;
+
+/**
+ * D'où vient un texte du CV : fichier, chemin dans ce fichier, et s'il passe par les traductions figées
+ * (une retouche du CV anglais va alors dans les traductions, pas dans le Profil).
+ */
+export interface CvFieldSource {
+  file: "profile" | "identity";
+  path: FieldPath;
+  translated: boolean;
+}
+
 /**
  * Le CV d'une langue, construit tel quel à partir du Profil : même entrée, même CV. En anglais, chaque texte
  * passe par les traductions figées ; un texte sans traduction reste en français et figure dans `missing`
  * (dans l'ordre du CV). Les noms d'entreprise et les technos ne se traduisent pas.
+ * `sources` associe chaque texte modifiable du CV (clé : son chemin dans `cv`, ex. `experiences.0.bullets.1`)
+ * à son origine ; les périodes et les liens, calculés, n'y figurent pas.
  */
 export function buildCv(
   profile: ProfileData,
   identity: Identity,
   language: CvLanguage,
   translations: CvTranslations = {},
-): { cv: CvContent; missing: string[] } {
+): { cv: CvContent; missing: string[]; sources: Record<string, CvFieldSource> } {
   const missing = new Set<string>();
+  const sources: Record<string, CvFieldSource> = {};
   const t = (text: string) => {
     if (language === "fr" || !text) return text;
     const translated = translations[text];
@@ -223,38 +239,146 @@ export function buildCv(
     missing.add(text);
     return text;
   };
-  const onCv = <T extends { onCv: boolean }>(list: T[]) => list.filter((item) => item.onCv);
-  const names = (stack: StackItem[]) => onCv(stack).map((s) => s.name);
+  /** Texte du Profil traduit en anglais (`tr`) ou imprimé tel quel (`raw`), dont on retient l'origine. */
+  const tr = (key: string, path: FieldPath, text: string, file: CvFieldSource["file"] = "profile") => {
+    sources[key] = { file, path, translated: true };
+    return t(text);
+  };
+  const raw = (key: string, path: FieldPath, text: string) => {
+    sources[key] = { file: "profile", path, translated: false };
+    return text;
+  };
+  /** Éléments `onCv`, avec leur rang dans le Profil (le CV n'en garde qu'une partie). */
+  const shown = <T extends { onCv: boolean }>(list: T[]) =>
+    list.flatMap((item, index) => (item.onCv ? [{ item, index }] : []));
+  const names = (key: string, path: FieldPath, stack: StackItem[]) =>
+    shown(stack).map(({ item, index }, n) => raw(`${key}.${n}`, [...path, index, "name"], item.name));
 
   const cv: CvContent = {
     language,
-    headline: t(profile.headline),
-    summary: t(profile.summary),
-    skills: profile.cvSkills.map((g) => ({ category: t(g.category), items: g.items.map(t) })),
-    experiences: onCv(profile.experiences).map((e) => ({
-      title: t(e.title),
-      company: e.company,
-      period: formatPeriod(e.start, e.end, language, "years"),
-      context: e.context ? t(e.context) : null,
-      bullets: onCv(e.achievements).map((a) => t(a.text)),
-      stack: names(e.stack),
+    headline: tr("headline", ["headline"], profile.headline),
+    summary: tr("summary", ["summary"], profile.summary),
+    skills: profile.cvSkills.map((g, i) => ({
+      category: tr(`skills.${i}.category`, ["cvSkills", i, "category"], g.category),
+      items: g.items.map((item, j) => tr(`skills.${i}.items.${j}`, ["cvSkills", i, "items", j], item)),
     })),
-    projects: onCv(profile.projects).map((p) => ({
-      name: t(p.name),
-      period: p.year || null,
-      url: p.url || null,
-      description: t(p.description),
-      stack: names(p.stack),
+    experiences: shown(profile.experiences).map(({ item: e, index }, k) => {
+      const key = `experiences.${k}`;
+      const at = ["experiences", index];
+      return {
+        title: tr(`${key}.title`, [...at, "title"], e.title),
+        company: raw(`${key}.company`, [...at, "company"], e.company),
+        period: formatPeriod(e.start, e.end, language, "years"),
+        context: e.context ? tr(`${key}.context`, [...at, "context"], e.context) : null,
+        bullets: shown(e.achievements).map(({ item: a, index: ai }, n) =>
+          tr(`${key}.bullets.${n}`, [...at, "achievements", ai, "text"], a.text),
+        ),
+        stack: names(`${key}.stack`, [...at, "stack"], e.stack),
+      };
+    }),
+    projects: shown(profile.projects).map(({ item: p, index }, k) => {
+      const key = `projects.${k}`;
+      const at = ["projects", index];
+      return {
+        name: tr(`${key}.name`, [...at, "name"], p.name),
+        period: p.year ? raw(`${key}.period`, [...at, "year"], p.year) : null,
+        url: p.url || null,
+        description: tr(`${key}.description`, [...at, "description"], p.description),
+        stack: names(`${key}.stack`, [...at, "stack"], p.stack),
+      };
+    }),
+    education: shown(profile.education).map(({ item: e, index }, k) => ({
+      period: raw(`education.${k}.period`, ["education", index, "year"], e.year),
+      title: tr(`education.${k}.title`, ["education", index, "title"], e.title),
+      school: tr(`education.${k}.school`, ["education", index, "school"], e.school),
     })),
-    education: onCv(profile.education).map((e) => ({
-      period: e.year,
-      title: t(e.title),
-      school: t(e.school),
-    })),
-    languages: identity.languages.map(t),
-    interests: onCv(profile.interests).map((i) => t(i.text)),
+    languages: identity.languages.map((l, i) => tr(`languages.${i}`, ["languages", i], l, "identity")),
+    interests: shown(profile.interests).map(({ item, index }, k) =>
+      tr(`interests.${k}`, ["interests", index, "text"], item.text),
+    ),
   };
-  return { cv, missing: [...missing] };
+  return { cv, missing: [...missing], sources };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Retouche d'un texte sur la feuille du CV
+
+/** Un texte retouché sur la feuille : `previous` est le texte affiché à l'ouverture (détecte un CV périmé). */
+export const CvEditSchema = z.object({
+  language: z.enum(CV_LANGUAGES),
+  field: z.string().regex(/^[a-z]+(\.[a-z0-9]+)*$/i, "Champ du CV invalide"),
+  previous: z.string(),
+  text: z.string(),
+});
+export type CvEdit = z.infer<typeof CvEditSchema>;
+
+/** Texte enregistré (espaces normalisés) et fichier modifié : Profil, Identité ou traductions (null : inchangé). */
+export interface CvEditResult {
+  text: string;
+  change:
+    | { file: "profile"; profile: ProfileData; lostTranslation: boolean }
+    | { file: "identity"; identity: Identity; lostTranslation: boolean }
+    | { file: "translations"; translations: CvTranslations }
+    | null;
+}
+
+function getAt(root: unknown, path: FieldPath): unknown {
+  let node = root;
+  for (const key of path) {
+    if (node === null || typeof node !== "object") return undefined;
+    node = (node as Record<string | number, unknown>)[key];
+  }
+  return node;
+}
+
+function setAt<T extends object>(root: T, path: FieldPath, value: string): T {
+  const copy = structuredClone(root);
+  const parent = getAt(copy, path.slice(0, -1));
+  const last = path.at(-1);
+  if (parent === null || typeof parent !== "object" || last === undefined)
+    throw new DomainError("VALIDATION", "Champ du CV introuvable dans le Profil");
+  (parent as Record<string | number, unknown>)[last] = value;
+  return copy;
+}
+
+/**
+ * Applique un texte retouché sur la feuille à sa source : sur le CV français (ou pour un texte non traduit),
+ * le Profil ou l'Identité ; sur le CV anglais, la traduction figée du texte français. Refuse un texte vide
+ * (on retire un élément en le décochant dans le Profil) et un CV qui a changé depuis son ouverture.
+ */
+export function applyCvEdit(
+  edit: CvEdit,
+  profile: ProfileData,
+  identity: Identity,
+  translations: CvTranslations,
+): CvEditResult {
+  const { cv, sources } = buildCv(profile, identity, edit.language, translations);
+  const source = sources[edit.field];
+  if (!source) throw new DomainError("VALIDATION", "Ce texte du CV ne se modifie pas ici");
+  const shown = getAt(cv, edit.field.split("."));
+  if (shown !== edit.previous)
+    throw new DomainError("CONFLICT", "Le CV a changé depuis son ouverture : recharge la page.");
+  const text = edit.text.replace(/\s+/g, " ").trim();
+  if (!text)
+    throw new DomainError("VALIDATION", "Texte vide : pour retirer cet élément, décoche-le dans le Profil.");
+  if (text === shown) return { text, change: null };
+
+  const root = source.file === "profile" ? profile : identity;
+  const french = getAt(root, source.path);
+  if (typeof french !== "string")
+    throw new DomainError("VALIDATION", "Champ du CV introuvable dans le Profil");
+  if (edit.language === "en" && source.translated) {
+    if (!french) throw new DomainError("VALIDATION", "Écris d'abord le texte français dans le Profil.");
+    return { text, change: { file: "translations", translations: { ...translations, [french]: text } } };
+  }
+  const lostTranslation = source.translated && Boolean(translations[french]?.trim());
+  return {
+    text,
+    change:
+      source.file === "profile"
+        ? { file: "profile", profile: setAt(profile, source.path, text), lostTranslation }
+        : { file: "identity", identity: setAt(identity, source.path, text), lostTranslation },
+  };
 }
 
 /** Textes du CV à traduire en anglais, dans l'ordre du CV. */

@@ -3,6 +3,7 @@ import { getIdentity, loadCvPhoto, loadCvTranslations, loadProfileData } from "@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CvSheet } from "@/components/cv-sheet";
+import { CvSheetEditor } from "@/components/cv-sheet-editor";
 import { PageFitWarning } from "@/components/page-fit-warning";
 import { PrintButton } from "@/components/print-button";
 import { Badge } from "@/components/ui";
@@ -34,12 +35,21 @@ export default async function CvPage({ params }: PageProps<"/profile/cv/[languag
               </Badge>
             </Link>
           )}
-          <span className="text-xs text-ink-3">Retouche possible sur la feuille (non enregistrée).</span>
+          <span
+            className="text-xs text-ink-3"
+            title="Les dates et les liens se modifient dans le Profil. Entrée valide, Échap annule."
+          >
+            {language === "fr"
+              ? "Clique un texte pour le corriger : il s'enregistre dans le Profil."
+              : "Clique un texte pour corriger sa traduction : elle s'enregistre."}
+          </span>
           <PageFitWarning />
           <PrintButton />
         </div>
       </div>
-      <CvSheet cv={cv} identity={getIdentity()} photo={loadCvPhoto()} />
+      <CvSheetEditor language={language}>
+        <CvSheet cv={cv} identity={getIdentity()} photo={loadCvPhoto()} />
+      </CvSheetEditor>
     </div>
   );
 }
