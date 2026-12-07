@@ -12,39 +12,28 @@
         "HTML",
         "CSS / Sass",
         "Tailwind CSS",
-        "Responsive"
+        "TanStack Query",
+        "Three.js / WebGL"
       ]
     },
     {
-      "category": "État & données",
-      "items": ["TanStack Query", "Zustand", "Context React", "zod"]
-    },
-    {
-      "category": "Fonctionnel",
-      "items": [
-        "Stripe Connect",
-        "Temps réel (Mercure)",
-        "Intégration d'API REST",
-        "Modération de contenu par IA"
-      ]
-    },
-    {
-      "category": "3D",
-      "items": ["Three.js", "WebGL / GLSL", "React Three Fiber"]
-    },
-    {
-      "category": "Back & outillage",
-      "items": ["Routes API Next.js", "Node.js", "NestJS", "PostgreSQL", "Prisma", "Drizzle", "Docker"]
+      "category": "Back-end & intégrations",
+      "items": ["Node.js", "NestJS", "API REST", "PostgreSQL", "Prisma / Drizzle", "Stripe Connect", "Docker"]
     },
     {
       "category": "Qualité & méthode",
       "items": [
-        "Accessibilité",
-        "Performance front",
         "Tests (Vitest)",
-        "Développement agentique avec Claude Code",
-        "Agile"
+        "Accessibilité",
+        "Performance web",
+        "Git, CI/CD",
+        "Agile",
+        "Développement agentique (Claude Code)"
       ]
+    },
+    {
+      "category": "Savoir-être",
+      "items": ["Travail en équipe", "Communication", "Rigueur", "Autonomie en remote", "Pédagogie"]
     }
   ],
   "search": [
