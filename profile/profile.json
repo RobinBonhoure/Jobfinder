@@ -293,6 +293,43 @@
       ]
     },
     {
+      "company": "Indépendant",
+      "title": "Développeur web",
+      "start": "2020",
+      "end": "2021",
+      "onCv": true,
+      "context": "Auto-entreprise, en parallèle d'une autoformation au développement web.",
+      "notes": "Auto-entrepreneur de 2020 à 2021, après le Master 1 et avant l'alternance chez Melting.k. Trois sites, dont un e-commerce sous WordPress : ne jamais citer WordPress. Le site de bachata est celui de l'école que Robin animait avec sa compagne et où il enseignait (cours en ligne, e-learning) : ce n'est pas un client extérieur. Les deux autres sites sont pour une créatrice de sculptures et pour un photographe. Les sites ne sont pas en React : React relève de l'autoformation. Ne pas compter cette période dans les « 5 ans d'expérience front-end ».",
+      "achievements": [
+        {
+          "text": "Création de 3 sites : e-commerce de cours de danse en ligne pour l'école de bachata où j'enseignais, site d'une créatrice de sculptures et site d'un photographe.",
+          "onCv": true
+        },
+        {
+          "text": "Autoformation en JavaScript, HTML, CSS et React.",
+          "onCv": true
+        }
+      ],
+      "stack": [
+        {
+          "name": "JavaScript",
+          "onCv": true
+        },
+        {
+          "name": "HTML",
+          "onCv": true
+        },
+        {
+          "name": "CSS",
+          "onCv": true
+        },
+        {
+          "name": "WordPress",
+          "onCv": false
+        }
+      ]
+    },
+    {
       "company": "LAAS-CNRS, Toulouse",
       "title": "Stage de recherche",
       "start": "2019-04",
@@ -821,11 +858,11 @@
       "onCv": true
     },
     {
-      "text": "Danses sociales",
+      "text": "Danses sociales (ancien professeur de bachata)",
       "onCv": true
     }
   ],
-  "story": "Formation de mécanicien, avec un vrai goût pour la programmation de modèles numériques (fluides, structures, puis membranes au LAAS-CNRS). Pendant le Master 1, Robin crée le site e-commerce de vente de cours de danse en ligne de l'école de bachata qu'il animait alors avec sa compagne : premier contact avec le web, et l'envie d'en faire son métier. De 2019 à 2021, il se forme seul à JavaScript, HTML, CSS et React, puis entre en alternance chez Melting.k avec OpenClassrooms. Depuis 2024, il travaille sur un produit grand public en production.",
+  "story": "Formation de mécanicien, avec un vrai goût pour la programmation de modèles numériques (fluides, structures, puis membranes au LAAS-CNRS). Après le Master 1, de 2020 à 2021, Robin se lance en auto-entrepreneur : il crée le site e-commerce de cours de danse en ligne de l'école de bachata qu'il animait avec sa compagne (premier contact avec le web, et l'envie d'en faire son métier), puis les sites d'une créatrice de sculptures et d'un photographe. En parallèle, il se forme seul à JavaScript, HTML, CSS et React, puis entre en alternance chez Melting.k avec OpenClassrooms. Depuis 2024, il travaille sur un produit grand public en production.",
   "qualities": "Créatif, pédagogue (cours de danse donnés par le passé, formation d'opérateurs, mentorat), curieux, ouvert d'esprit.",
   "rules": [
     "**Ne rien inventer.** Respecter le niveau de preuve : une compétence « perso », « formation » ou « notions » n'est jamais présentée comme une expérience en entreprise.",
