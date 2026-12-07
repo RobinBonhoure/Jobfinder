@@ -111,12 +111,8 @@ export function CvSheet({
       spellCheck={false}
       className="cv-sheet mx-auto flex min-h-[297mm] w-[210mm] flex-col bg-white font-sans text-[9.3pt] leading-[1.45] text-[#1d2433] shadow-lg outline-none print:min-h-0 print:shadow-none"
     >
-      <header className="relative overflow-hidden bg-[#13234f] px-[15mm] pt-[10mm] pb-[8.5mm] text-white">
-        <div
-          aria-hidden
-          className="absolute -top-[30mm] -right-[22mm] size-[85mm] rounded-full bg-[radial-gradient(circle,#2f5bd6_0%,transparent_70%)] opacity-70"
-        />
-        <div className="relative flex items-center gap-[7mm]">
+      <header className="border-b-[1.3mm] border-[#2451c7] bg-[#13234f] px-[15mm] pt-[10mm] pb-[8.5mm] text-white">
+        <div className="flex items-center gap-[7mm]">
           {photo && (
             // Portrait cadré large : on remonte la fenêtre sur la tête et on zoome pour qu'elle remplisse le cercle.
             <div className="size-[33mm] shrink-0 overflow-hidden rounded-full border-[0.9mm] border-white bg-white">
