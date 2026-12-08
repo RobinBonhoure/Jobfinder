@@ -191,50 +191,61 @@ export function CvSheet({
 
         <CvSection title={h.experience}>
           <div className="space-y-[4.5mm] border-l-[0.4mm] border-[#d8e0f2] pl-[5mm]">
-            {cv.experiences.map((e, k) => (
-              <div key={`${e.company}-${e.period}`} className="relative">
-                <span aria-hidden className="cv-dot absolute top-[1.3mm] -left-[6.6mm] size-[2.8mm]" />
-                <div className="break-after-avoid">
-                  <Row
-                    main={
-                      <h3 className="text-[11pt] leading-snug font-bold text-[#111827]">
-                        <span key={e.title} {...f(`experiences.${k}.title`, e.title)}>
-                          {e.title}
-                        </span>
-                        <span className="font-semibold text-[#2451c7]">
-                          {" · "}
-                          <span key={e.company} {...f(`experiences.${k}.company`, e.company)}>
-                            {e.company}
+            {cv.experiences.map((e, k) => {
+              const bullet = (b: string, n: number) => (
+                <li
+                  key={b}
+                  {...f(`experiences.${k}.bullets.${n}`, b)}
+                  className="cv-bullet break-inside-avoid pl-[4mm]"
+                >
+                  {b}
+                </li>
+              );
+              const [first, ...rest] = e.bullets;
+              return (
+                <div key={`${e.company}-${e.period}`}>
+                  {/*
+                   * L'en-tête et la première réalisation forment un bloc insécable : Chrome ne respecte pas
+                   * `break-after: avoid`, et sans ce bloc l'en-tête restait seul en bas de page. La pastille
+                   * de la frise est le fond de ce bloc (élargi sous la frise), pour suivre l'en-tête sur la
+                   * page suivante. Rien n'est positionné ici : un élément positionné passe après le reste
+                   * dans le texte du PDF, et les étiquettes remonteraient avant les titres pour les ATS.
+                   */}
+                  <div className="cv-dot -ml-[6.6mm] break-inside-avoid pl-[6.6mm]">
+                    <Row
+                      main={
+                        <h3 className="text-[11pt] leading-snug font-bold text-[#111827]">
+                          <span key={e.title} {...f(`experiences.${k}.title`, e.title)}>
+                            {e.title}
                           </span>
-                        </span>
-                      </h3>
-                    }
-                    side={e.period}
-                  />
-                  {e.context && (
-                    <p
-                      key={e.context}
-                      {...f(`experiences.${k}.context`, e.context)}
-                      className="mt-[0.4mm] text-[8.6pt] text-[#5b6576]"
-                    >
-                      {e.context}
-                    </p>
+                          <span className="font-semibold text-[#2451c7]">
+                            {" · "}
+                            <span key={e.company} {...f(`experiences.${k}.company`, e.company)}>
+                              {e.company}
+                            </span>
+                          </span>
+                        </h3>
+                      }
+                      side={e.period}
+                    />
+                    {e.context && (
+                      <p
+                        key={e.context}
+                        {...f(`experiences.${k}.context`, e.context)}
+                        className="mt-[0.4mm] text-[8.6pt] text-[#5b6576]"
+                      >
+                        {e.context}
+                      </p>
+                    )}
+                    {first !== undefined && <ul className="mt-[1.6mm]">{bullet(first, 0)}</ul>}
+                  </div>
+                  {rest.length > 0 && (
+                    <ul className="mt-[0.9mm] space-y-[0.9mm]">{rest.map((b, n) => bullet(b, n + 1))}</ul>
                   )}
+                  <Stack items={e.stack} attrs={(n, s) => f(`experiences.${k}.stack.${n}`, s)} />
                 </div>
-                <ul className="mt-[1.6mm] space-y-[0.9mm]">
-                  {e.bullets.map((b, n) => (
-                    <li
-                      key={b}
-                      {...f(`experiences.${k}.bullets.${n}`, b)}
-                      className="cv-bullet relative break-inside-avoid pl-[4mm]"
-                    >
-                      {b}
-                    </li>
-                  ))}
-                </ul>
-                <Stack items={e.stack} attrs={(n, s) => f(`experiences.${k}.stack.${n}`, s)} />
-              </div>
-            ))}
+              );
+            })}
           </div>
         </CvSection>
 
