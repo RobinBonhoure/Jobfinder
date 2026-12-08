@@ -167,6 +167,28 @@ kbd {
 }
 
 /*
+ * Pastilles de la frise d'expérience et puces des réalisations. Leurs tailles en mm tombent entre deux
+ * pixels : un `rounded-full` sur la boîte est arrondi au pixel différemment selon sa position et devient
+ * ovale. La pastille est donc un cercle SVG centré (`contain`), qui reste rond ; la puce, trop petite pour
+ * que l'arrondi de sa boîte ne change pas aussi sa taille, est un caractère « • », dessiné à l'identique
+ * quelle que soit sa position et centré de lui-même sur la hauteur des minuscules.
+ */
+.cv-sheet .cv-dot {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='14' fill='%23fff'/%3E%3Ccircle cx='14' cy='14' r='8' fill='%232451c7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.cv-sheet .cv-bullet::before {
+  content: "•";
+  position: absolute;
+  top: 0;
+  left: 0.3mm;
+  color: #9db0de;
+  font-size: 1.4em;
+  line-height: 1.036;
+}
+
+/*
  * Impression (CV) : seule la feuille A4 sort, sans la coque de l'app ni le défilement.
  * Pas de marge latérale ni en haut de la page 1 (bandeau d'en-tête à fond perdu) ; 12 mm ailleurs,
  * pour que la page 2 ne colle pas au bord.

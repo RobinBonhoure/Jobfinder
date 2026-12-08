@@ -193,10 +193,7 @@ export function CvSheet({
           <div className="space-y-[4.5mm] border-l-[0.4mm] border-[#d8e0f2] pl-[5mm]">
             {cv.experiences.map((e, k) => (
               <div key={`${e.company}-${e.period}`} className="relative">
-                <span
-                  aria-hidden
-                  className="absolute top-[1.3mm] -left-[6.6mm] size-[2.8mm] rounded-full border-[0.6mm] border-white bg-[#2451c7]"
-                />
+                <span aria-hidden className="cv-dot absolute top-[1.3mm] -left-[6.6mm] size-[2.8mm]" />
                 <div className="break-after-avoid">
                   <Row
                     main={
@@ -229,7 +226,7 @@ export function CvSheet({
                     <li
                       key={b}
                       {...f(`experiences.${k}.bullets.${n}`, b)}
-                      className="relative break-inside-avoid pl-[4mm] before:absolute before:top-[2.1mm] before:left-[0.6mm] before:size-[1.2mm] before:rounded-full before:bg-[#9db0de]"
+                      className="cv-bullet relative break-inside-avoid pl-[4mm]"
                     >
                       {b}
                     </li>
